@@ -498,7 +498,7 @@ const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j
 const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const VERSION = '2.2.0';
+const VERSION = '2.2.1';
 // The child's name is a setting, so the file itself carries no name.
 const DEFAULT_NAME = 'Sprout';
 const cleanName = s => String(s||'').replace(/[^\p{L} '-]/gu,'').trim().slice(0,16);
@@ -509,16 +509,18 @@ const letterName = L => L==='A' ? 'ay' : L;
 const aOrAn = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 
 /* ---------- Voice ---------- */
-// iOS can list two Samanthas without saying which is the downloaded upgrade. It lists the basic
-// one first, so with two unlabeled Samanthas the second is the default. A labeled one always wins.
+// iOS can list two Samanthas. The upgrade wins: first one named Enhanced/Premium, then one whose
+// voiceURI isn't "compact" (the basic build), then the later of two unlabeled ones (iOS lists basic first).
 const synth = window.speechSynthesis;
 let voice = null, voices = [], savedVoice = null;     // savedVoice: "name#n" (n-th voice with that name)
 const novelty = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley/i;
 const quality = v => /premium/i.test(v.voiceURI+v.name) ? 'Premium' : /enhanced/i.test(v.voiceURI+v.name) ? 'Enhanced' : '';
+const isCompact = v => /compact/i.test(v.voiceURI);
 const voiceId = v => `${v.name}#${voices.filter(x=>x.name===v.name).indexOf(v)}`;
 function voiceLabel(v){
   const same = voices.filter(x=>x.name===v.name), q = quality(v), nm = v.name.replace(/\s*\(.*?\)/,'');
   if(q) return `${nm} · ${q} ✅`;
+  if(same.length>1 && same.some(isCompact) && !same.some(quality)) return isCompact(v) ? `${nm} · basic` : `${nm} · ✅ (upgraded)`;
   if(same.length>1 && !same.some(quality)) return same.indexOf(v)===0 ? `${nm} · 1st (basic)` : `${nm} · ${same.indexOf(v)+1}${['','','nd','rd'][same.indexOf(v)+1]||'th'} ✅ (upgraded)`;
   return nm;
 }
@@ -527,7 +529,8 @@ function pickVoice(){
   voices = synth.getVoices().filter(v=>/^en/i.test(v.lang) && !novelty.test(v.name))
     .sort((a,b)=> (/samantha/i.test(b.name)-/samantha/i.test(a.name)) || (!!quality(b)-!!quality(a)) || (/en[-_]US/i.test(b.lang)-/en[-_]US/i.test(a.lang)));
   const sams = voices.filter(v=>/samantha/i.test(v.name));
-  const fallback = sams.find(quality) || sams[1] || sams[0] || voices.find(quality) || voices[0] || null;
+  const upgradedSam = sams.find(quality) || (sams.some(isCompact) && sams.find(v=>!isCompact(v))) || sams[1] || sams[0];
+  const fallback = upgradedSam || voices.find(quality) || voices[0] || null;
   voice = (savedVoice && voices.find(v=>voiceId(v)===savedVoice)) || fallback;
   showVoiceInfo();
 }
@@ -2070,16 +2073,26 @@ function flowerSVG(k, stage, cls=''){
 const daysSince = iso => iso ? Math.floor((new Date(today()) - new Date(iso)) / 864e5) : 999;
 const isThirsty = g => (g.stage||0) > 0 && (daysSince(g.lastPlayed) >= 2 || g.health < 35);
 const gardenTotal = () => GARDEN_ORDER.reduce((s,k)=>s+(gstat(k).stage||0), 0);
+function gardenSummary(){
+  const n = st => GARDEN_ORDER.filter(k=>(gstat(k).stage||0)===st).length;
+  const parts = [[n(3)+n(4),'blooming'],[n(2),'in bud'],[n(1),'sprouting']].filter(([c])=>c).map(([c,w])=>`${c} ${w}`);
+  return parts.length ? parts.join(' · ') : 'all seeds, ready to grow';
+}
 
 function renderGarden(){
   const box = $('#garden'); if(!box) return;
-  box.innerHTML = GARDEN_ORDER.map(k=>{
+  // Grown flowers first, then the most recently played, so the phone's narrow strip shows her real garden.
+  const order = GARDEN_ORDER.map((k,i)=>({k,i,g:gstat(k)}))
+    .sort((a,b)=> ((b.g.stage||0)-(a.g.stage||0)) || String(b.g.lastPlayed||'').localeCompare(String(a.g.lastPlayed||'')) || a.i-b.i)
+    .map(x=>x.k);
+  box.innerHTML = order.map(k=>{
     const g = gstat(k), st = g.stage||0, th = isThirsty(g);
     return `<button class="plot" data-game="${k}" aria-label="${FRIENDS[k].name}'s ${FLOWERS[k].name}: ${STAGE_NAME[st]}${th?', thirsty':''}">
       ${flowerSVG(k, st)}${th?'<span class="drop">💧</span>':''}</button>`;
   }).join('');
   box.querySelectorAll('.plot').forEach(b=>b.onclick=()=>startGame(b.dataset.game));
-  $('#gardenLabel').textContent = `🌱 ${kidName()}'s garden · ${gardenTotal()} growing`;
+  $('#gardenLabel').textContent = `🌱 ${kidName()}'s garden · ${gardenSummary()}`;
+  box.scrollLeft = 0;
   $('#brandSub').textContent = `${kidName()}'s learning garden`;
   markNeeds();
 }
@@ -2311,7 +2324,7 @@ const storage = {
   }
 };
 let loaded = false, canSave = false, saveTimer = null;
-const snapshot = () => JSON.stringify({v:2, stats, stars, voice4:savedVoice, coop:coopData, web:webData, hero, settings});
+const snapshot = () => JSON.stringify({v:2, stats, stars, voice5:savedVoice, coop:coopData, web:webData, hero, settings});
 function applySaved(d){
   Object.keys(stats).forEach(k=>delete stats[k]);
   Object.assign(stats, d.stats || {});
@@ -2320,7 +2333,7 @@ function applySaved(d){
   if(d.web) webData = d.web;
   if(d.hero) hero = Object.assign({body:'purple', cape:'yellow', extra:'star'}, d.hero);
   if(d.settings) settings = Object.assign(settings, d.settings);
-  savedVoice = d.voice4 || null;              // older saved voices (voice3) are ignored on purpose
+  savedVoice = d.voice5 || null;              // older saved voices (voice4 and before) are ignored on purpose
   if(synth) pickVoice();
 }
 async function loadProgress(){

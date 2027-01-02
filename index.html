@@ -14,13 +14,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --sky:#BFE6F7; --card:#FFFFFF; --ink:#1E2A4A; --soft:#5B6A8F;
+  --sky:#BFE6F7; --card:#FFFFFF; --ink:#1E2A4A; --soft:#4A5878;
   --tomato:#FF5A4E; --tomato-d:#C63A30;
   --sun:#FFC93C; --sun-d:#D89A0B;
   --grass:#3DBE6B; --grass-d:#23894A;
-  --grape:#8B5CF6; --grape-d:#5E35C9;
+  --grape:#7E4FF0; --grape-d:#5E35C9;
   --ocean:#3BA8F5; --ocean-d:#1F78BF;
-  --pink:#FF7AB6; --pink-d:#D14C8B; --teal:#2EC4B6; --teal-d:#1E8F85; --orange:#FF8A3D; --orange-d:#C9621A; --indigo:#5B7CFA; --indigo-d:#3A55C9; --land:#D6E2EA; --hole:#F3EEFF;
+  --pink:#FF7AB6; --pink-d:#D14C8B; --teal:#2EC4B6; --teal-d:#1E8F85; --orange:#FF8A3D; --orange-d:#C9621A; --indigo:#4263EB; --indigo-d:#2F4BC2; --land:#D6E2EA; --hole:#F3EEFF;
   --tile-ink:#1E2A4A;
   color-scheme: light;
 }
@@ -31,6 +31,9 @@
     --land:#3A4B78; --hole:#2C2550;
   }
 }
+/* Wind-down: the sky warms toward sunset once the garden gets sleepy */
+body.dusk{--sky:#F8DCC6;transition:background 2s}
+@media (prefers-color-scheme: dark){ body.dusk{--sky:#2A2346} }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{
@@ -40,6 +43,10 @@ body{
   touch-action:manipulation; overflow-x:hidden;
 }
 button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ocean-d);outline-offset:2px}
+/* "Less motion" (Settings, or the phone's reduced-motion setting): animations end at once */
+body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.errtoast{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:50;background:var(--card);color:var(--ink);border-radius:16px;padding:8px 16px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:16px;font-weight:700}
 button:focus-visible{outline:5px solid var(--grape);outline-offset:4px}
 .hidden{display:none!important}
 
@@ -205,7 +212,6 @@ html,body{overscroll-behavior:none}
 .garden::-webkit-scrollbar{display:none}
 .plot{position:relative;flex:none;width:52px;height:76px;background:none;padding:0;scroll-snap-align:start}
 .plot .flsvg{width:100%;height:100%;display:block}
-.plot .drop{position:absolute;top:2px;right:0;font-size:16px;animation:float 2s ease-in-out infinite}
 .flsvg .bfly{animation:flutter 1.8s ease-in-out infinite;transform-origin:48px 14px}
 @keyframes flutter{50%{transform:translate(-3px,-3px) scaleX(.7)}}
 .fsparkle{position:absolute;left:50%;top:6px;font-size:22px;transform:translateX(-50%);animation:fspark .9s ease-out forwards;pointer-events:none}
@@ -218,11 +224,11 @@ html,body{overscroll-behavior:none}
 .bedplot{width:56px;height:82px}
 .bedplot .flsvg{width:100%;height:100%}
 .bedplot.grew{filter:drop-shadow(0 0 8px var(--sun))}
-.holdbtn{display:block;margin:14px auto 0;background:none;color:var(--soft);font-size:14px;padding:8px 12px;border-radius:12px;border:2px dashed var(--soft)}
+.holdbtn{display:block;margin:14px auto 0;background:none;color:var(--soft);font-size:15px;padding:8px 14px;min-height:44px;border-radius:12px;border:2px dashed var(--soft)}
 .holdbtn.holding{background:var(--hole);transition:background 1.5s}
 .nextfriends{display:flex;gap:10px;justify-content:center;margin:10px 0 0}
 .nextfriends .tile{width:120px;min-height:96px}
-@media (prefers-reduced-motion: reduce){.growtoast,.plot .drop,.flsvg .bfly,.tile .needs{animation:none}.growtoast{opacity:1}}
+@media (prefers-reduced-motion: reduce){.growtoast,.flsvg .bfly,.tile .needs{animation:none}.growtoast{opacity:1}}
 .tile .zt{width:clamp(44px,12vw,62px);height:clamp(40px,11vw,58px);font-size:0;display:block}
 .tile .zt svg{width:100%;height:100%}
 .zgrid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,var(--cs));background:#7FB4D9;border-radius:18px;overflow:hidden;flex:none;border-bottom:7px solid rgba(0,0,0,.15)}
@@ -280,7 +286,7 @@ html,body{overscroll-behavior:none}
 .coopgoal{font-size:19px;line-height:1.3;margin:14px 0 8px}
 .coopbest{font-size:18px;margin:6px 0}
 .cooprecent{font-size:15px;color:var(--soft);margin:4px 0 0}
-.bigbtn{margin-top:14px;background:var(--grass);color:#fff;border-radius:22px;padding:14px 22px;font-size:22px;font-weight:800;border-bottom:7px solid var(--grass-d)}
+.bigbtn{margin-top:14px;background:var(--grass-d);color:#fff;border-radius:22px;padding:14px 22px;font-size:22px;font-weight:800;border-bottom:7px solid #196B39}
 .bigbtn:active{transform:translateY(4px);border-bottom-width:3px}
 .scorebar{width:100%;max-width:700px;background:var(--card);border-radius:18px;padding:8px 12px;flex:none;font-size:15px}
 .sbtop,.sbbot{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -312,10 +318,7 @@ html,body{overscroll-behavior:none}
 .namefield input{font:inherit;font-size:17px;color:var(--ink);background:var(--sky);border:2px solid var(--ocean);border-radius:12px;padding:5px 10px;width:150px}
 .coopcard details{text-align:left;margin-top:8px;font-size:15px}
 .coopcard summary{cursor:pointer;color:var(--soft)}
-.bigstar.trophy{font-size:200px;animation-duration:2.4s}
 .foot{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:0 0 6px;flex:none}
-#streak{display:flex;gap:10px;font-size:20px;padding-bottom:6px;font-weight:800}
-#streak .best{color:var(--soft)}
 .rbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 #rText{width:100%;height:140px;margin-top:10px;font:inherit;font-size:13px;border-radius:12px;padding:8px}
 .week{display:flex;gap:6px;height:54px;align-items:flex-end;margin:6px 0 2px}
@@ -323,7 +326,7 @@ html,body{overscroll-behavior:none}
 .week .bar i{display:block;flex:none;align-self:stretch;min-width:14px;background:var(--grass);border-radius:5px 5px 2px 2px}
 .week .bar span{font-size:11px;color:var(--soft)}
 #flower{position:relative;width:54px;height:78px;--petal:rgb(220,125,150);--leaf:#3DBE6B;--bloom:.6;--droop:0deg}
-#flower svg{width:100%;height:100%;display:block;overflow:visible;transform:scale(var(--size,1));transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+#flower svg{width:100%;height:100%;display:block;overflow:visible}
 #flower .fl-inner{opacity:var(--inner,0);transition:opacity .6s}
 #flower{pointer-events:none;z-index:2}
 #flower .fl-plant{transform-origin:30px 80px;transform:rotate(var(--droop));transition:transform .6s}
@@ -337,7 +340,7 @@ html,body{overscroll-behavior:none}
 @keyframes flwilt{30%{transform:translateY(4px) scale(.92)}}
 @keyframes twinkle{50%{transform:scale(1.3);opacity:.6}}
 #stage.thinking .choice,#stage.thinking .side,#stage.thinking .piece{opacity:.55}
-.rbtn{background:var(--card);color:var(--ink);border-radius:14px;padding:8px 16px;font-size:16px;border-bottom:4px solid rgba(0,0,0,.15)}
+.rbtn{background:var(--card);color:var(--ink);border-radius:14px;padding:8px 16px;font-size:16px;border-bottom:4px solid rgba(0,0,0,.15);min-height:44px}
 .rbtn.small{font-size:15px;padding:6px 14px;color:var(--soft)}
 #report{position:fixed;inset:0;z-index:30;background:rgba(20,33,61,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #reportBody{background:var(--card);color:var(--ink);border-radius:24px;padding:18px 20px;max-width:520px;width:100%;max-height:88dvh;overflow-y:auto;font-weight:600;line-height:1.35}
@@ -407,7 +410,6 @@ html,body{overscroll-behavior:none}
 .op{font-size:clamp(40px,11vw,60px);font-weight:800;color:var(--ocean)}
 .eq{font-size:clamp(40px,11vw,64px);font-weight:800;line-height:1}
 .q2{color:var(--grape)}
-.starsHome{font-size:22px;color:var(--soft)}
 .voiceInfo{font-size:12px;color:var(--soft);text-align:center;max-width:360px;word-break:break-all}
 
 /* Game */
@@ -431,7 +433,6 @@ html,body{overscroll-behavior:none}
 .facttoast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:14;max-width:88vw;background:var(--card);border-radius:18px;padding:8px 16px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:17px;font-weight:700;text-align:center;pointer-events:none;animation:fade 2.6s ease-in-out forwards}
 @keyframes fade{0%,100%{opacity:0}12%,85%{opacity:1}}
 @media (prefers-reduced-motion: reduce){.talking #prompt .buddy,.storybox,.storybox .sfriend,.storybox .sscene span,.facttoast{animation:none}.storybox .sscene span{opacity:1}}
-#stars{font-size:22px;min-width:64px;text-align:right}
 #stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:6px 14px 10px;overflow-y:auto}
 
 .choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -470,14 +471,20 @@ html,body{overscroll-behavior:none}
 /* Feedback */
 .shake{animation:shake .45s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
-.conf{position:fixed;top:-5vh;width:14px;height:20px;border-radius:4px;pointer-events:none;z-index:9;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
-.bigstar{position:fixed;left:50%;top:45%;font-size:160px;transform:translate(-50%,-50%) scale(0);pointer-events:none;z-index:10;animation:pop 1.2s ease-out forwards}
-@keyframes pop{30%{transform:translate(-50%,-50%) scale(1.15)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
-@media (prefers-reduced-motion: reduce){
-  .shake,.bigstar{animation:none}
-  .bigstar{transform:translate(-50%,-50%);opacity:.9}
-}
+@keyframes pop{30%{transform:scale(1.15)}50%,100%{transform:scale(1)}}
+/* Grown-ups check */
+.gate{position:fixed;inset:0;z-index:40;background:rgba(20,33,61,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.gatebox{background:var(--card);color:var(--ink);border-radius:24px;padding:18px;width:min(340px,100%);text-align:center}
+.gtitle{font-size:20px;font-weight:800;margin:0 0 8px}
+.gdots{display:flex;justify-content:center;gap:12px;min-height:40px;font-size:30px;font-weight:800;align-items:center}
+.gdots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--soft)}
+.gdots i.on{background:var(--ink);border-color:var(--ink)}
+.gpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.gpad button{min-height:56px;border-radius:16px;background:var(--sky);color:var(--ink);font-size:26px;font-weight:800}
+.gfoot{justify-content:center}
+#flower.glow svg{animation:glow 1.2s ease-out}
+@keyframes glow{40%{filter:drop-shadow(0 0 10px var(--sun))}}
+@media (prefers-reduced-motion: reduce){.shake,#flower.glow svg{animation:none}}
 </style>
 </head>
 <body>
@@ -488,7 +495,6 @@ html,body{overscroll-behavior:none}
   <div class="gardenwrap"><div class="gardenlabel" id="gardenLabel">🌱 Garden</div><div id="garden" class="garden"></div></div>
   <div id="menu"></div>
   <div class="homerow"><button id="designBtn" class="rbtn">🎨 Dress up Zippy</button><button id="reportBtn" class="rbtn">📊 Grown-ups</button></div>
-  <div class="starsHome" id="starsHome"></div>
   <div id="saveNote" class="rsub"></div>
   <div class="voiceInfo" id="voiceInfo"></div>
 </section>
@@ -497,11 +503,11 @@ html,body{overscroll-behavior:none}
 <section id="game" class="hidden">
   <div class="bar">
     <button class="round" id="homeBtn" aria-label="Go home">🏠</button>
-    <div id="prompt"></div>
+    <div id="prompt" aria-live="polite"></div>
     <button class="round" id="hearBtn" aria-label="Hear again">🔊</button>
   </div>
   <div id="stage"></div>
-  <div class="foot"><div id="flower" role="img"></div><div id="streak"></div><div id="stars"></div></div>
+  <div class="foot"><div id="flower" role="img"></div></div>
 </section>
 
 <script>
@@ -511,9 +517,10 @@ const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
 const pick = arr => arr[Math.floor(Math.random()*arr.length)];
 const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]];} return a; };
 const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const systemReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduceMotion = systemReduce;                 // also on when a grown-up picks "Less motion"
 
-const VERSION = '2.3.0';
+const VERSION = '2.6.0';
 // The child's name is a setting, so the file itself carries no name.
 const DEFAULT_NAME = 'Sprout';
 const cleanName = s => String(s||'').replace(/[^\p{L} '-]/gu,'').trim().slice(0,16);
@@ -652,10 +659,6 @@ const pip   = n => tone([440+n*40],0.1);
 let stars = 0, locked = false, current = null, session = 0, misses = 0;
 const praise = () => ['Yay, you got it!','Woohoo, great job!','You did it!',`Amazing, ${kidName()}!`,"That's right!",`Way to go, ${kidName()}!`];
 
-function updateStars(){
-  $('#stars').textContent = stars ? '⭐ '+stars : '';
-  $('#starsHome').textContent = stars ? '⭐ '+stars+' stars' : '';
-}
 // t: plain text, or {em, text} from friendPrompt (the friend shows as its own element so it can "talk")
 function setPrompt(t){
   const p = $('#prompt'), {em, text} = typeof t==='string' ? {text:t} : t;
@@ -663,34 +666,24 @@ function setPrompt(t){
   if(em) p.prepend(el('span','buddy',em));
 }
 
+// Calm by design: a soft glow on her flower, never confetti or anything full-screen.
 function celebrate(){
-  const star = el('div','bigstar','⭐'); document.body.appendChild(star);
-  setTimeout(()=>star.remove(),1300);
-  if(reduceMotion) return;
-  const colors=['#FF5A4E','#FFC93C','#3DBE6B','#8B5CF6','#3BA8F5'];
-  for(let i=0;i<22;i++){
-    const c=el('div','conf');
-    c.style.left=Math.random()*100+'vw';
-    c.style.background=pick(colors);
-    c.style.animationDuration=(1.2+Math.random()*1.2)+'s';
-    c.style.animationDelay=(Math.random()*0.3)+'s';
-    document.body.appendChild(c);
-    setTimeout(()=>c.remove(),2800);
-  }
+  sparkleFlower();
+  const f = $('#flower'); if(!f || reduceMotion) return;
+  f.classList.remove('glow'); void f.offsetWidth; f.classList.add('glow');
 }
 
 async function win(text, next){
-  locked = true; stars++; updateStars();
-  const {extra, grew, unlock} = recordAnswer();
-  if(misses>=2 && current && current.ease) current.ease();   // she struggled: step difficulty down a notch
+  locked = true;
+  const {grew, unlock} = recordAnswer();
   const my = session, k = gameKey();
+  adapt(current, k);
   chime();
-  if(grew){ celebrate(); growToast(k, grew, unlock); } else if(extra) celebrate(); else sparkleFlower();
+  if(grew){ celebrate(); growToast(k, grew, unlock); } else sparkleFlower();
   await wait(350);
   if(session!==my) return;
-  // One short line. Big news wins; the grow toast shows the rest (and any new thing for Zippy).
-  const big = grew ? `Your ${FLOWERS[k].name} ${STAGE_LINE[grew]}!` : extra;
-  if(big) await say(big);
+  // One short line. A new flower stage wins; the grow toast shows the rest (and any new thing for Zippy).
+  if(grew) await say(`Your ${FLOWERS[k].name} ${STAGE_LINE[grew]}!`);
   else if(!isQuiet()) await say(text || pick(praise()));
   else await wait(300);                                              // quiet: chime + sparkle does the cheering
   await wait(250);
@@ -718,12 +711,22 @@ function choiceRow(items, render, correctIdx, onRight, cls='choice'){
   });
   return row;
 }
-// Shared level logic: up after `need` first-try wins in a row (call from a win), down via ease()
-function levelUp(g, need=3){
-  if(misses>0){ g.streak = 0; return; }
-  if(++g.streak>=need && g.level<g.levels.length-1){ g.level++; g.streak=0; }
+/* Levels that adapt. Each scored game has a list of levels, easiest first. After every answer, her last
+   few answers at this level decide: up one when 4 of the last 5 were right on the first try (some games
+   ask fewer), down one after 2 misses in the last 3, or right away when one question took 3+ wrong taps.
+   Otherwise she stays, so she spends most of her time where she gets about 3 in 4 right. The level is
+   saved per game, so the next visit starts where she left off. */
+const levelsOf = game => game && (game.levels || game.pools);
+function adapt(game, k){
+  const L = levelsOf(game); if(!L || !qkey || !k) return;
+  const g = gstat(k), r = g.lvlRecent = (g.lvlRecent || []).concat(misses===0).slice(-5);
+  let to = game.level;
+  if(misses>=3 || r.slice(-3).filter(x=>!x).length>=2) to--;
+  else if(r.length>=5 && r.filter(Boolean).length >= (game.upAfter || 4)) to++;
+  to = Math.max(0, Math.min(L.length-1, to));
+  if(to!==game.level){ game.level = to; g.lvlRecent = []; }
+  g.lvl = game.level;
 }
-const easeLevel = g => { g.level = Math.max(0, g.level-1); g.streak = 0; };
 // Largest square cell that fits `n` items in `cols` columns inside the stage, leaving `reserve` px
 function fitCell(n, cols, reserve, max=170){
   const st = $('#stage'), rows = Math.ceil(n/cols), gap = 8;
@@ -732,17 +735,18 @@ function fitCell(n, cols, reserve, max=170){
 
 const storySeen = {};
 function startGame(name){
-  session++; misses = 0; talkCount = 0;
+  session++; misses = 0; talkCount = 0; resting = false;
   current = games[name];
   wrapHear(current);
   if(!visitStart) visitStart = Date.now();
   const friend = FRIENDS[name];
   $('.foot').classList.toggle('hidden', !!current.noFlower);
-  if(!current.noFlower){ drawFlower(gstat(name).health, ''); updateStreak(); }
+  if(!current.noFlower) drawFlower(gstat(name).health, '');
+  const L = levelsOf(current);
+  if(L) current.level = Math.min(gstat(name).lvl || 0, L.length-1);   // pick up where she left off
   $('#home').classList.add('hidden');
   const g = $('#game'); g.classList.remove('hidden','screen-in'); void g.offsetWidth; g.classList.add('screen-in');
-  updateStars();
-  if(!current.noFlower && timeUp()) return showTimesUp();
+  if(!current.noFlower && timeUp()) return showTimesUp(()=>startGame(name));
   setPrompt('');
   if(friend && friend.story && !storySeen[name]){
     storySeen[name] = true; const my = session;
@@ -783,7 +787,7 @@ function goHome(){
   session++; current = null; stopTalking();
   $('#game').classList.add('hidden');
   const h = $('#home'); h.classList.remove('hidden','screen-in'); void h.offsetWidth; h.classList.add('screen-in');
-  updateStars(); renderGarden();
+  renderGarden();
 }
 $('#homeBtn').onclick = goHome;
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) stopTalking(); });
@@ -793,8 +797,8 @@ $('#hearBtn').onclick = ()=>{ if(current && current.hearFull){ stopTalking(); cu
 const critters = [['🐞','ladybugs','ladybug'],['🐸','frogs','frog'],['🐥','chicks','chick'],['🐟','fish','fish'],['🦋','butterflies','butterfly'],['🐢','turtles','turtle'],
   ['🐙','octopuses','octopus'],['🐝','bees','bee'],['🦊','foxes','fox'],['🐰','bunnies','bunny'],['🐌','snails','snail'],['🦆','ducks','duck']];
 const count = {
-  ease(){ this.max = Math.max(6, this.max-2); this.streak=0; },
-  max:6, streak:0, rounds:0, n:0, phase:'tap', last:0, kind:null, mixed:false, eyes:false,
+  levels:[6,8,10,12,14,16,18,20].map(max=>({max})), level:0,
+  rounds:0, n:0, phase:'tap', last:0, kind:null, mixed:false, eyes:false,
   hear(){
     const what = this.kind[1];
     if(this.phase==='tap') say(this.mixed ? `Count just the ${what}!` : `Tap and count the ${what}!`);
@@ -803,7 +807,7 @@ const count = {
   },
   round(){
     locked=false; this.rounds++;
-    do{ this.n = rand(4,this.max); } while(this.n===this.last);
+    do{ this.n = rand(4,this.levels[this.level].max); } while(this.n===this.last);
     this.last=this.n;
     const [k, other] = shuffle(critters);
     this.kind = k;
@@ -838,21 +842,16 @@ const count = {
     const opts = new Set([this.n]);
     while(opts.size<4){ const o=this.n+rand(-2,2); if(o>=1 && o<=20) opts.add(o); }
     const items = shuffle([...opts]);
-    stage.appendChild(choiceRow(items, x=>x, items.indexOf(this.n), ()=>{
-      this.streak++;
-      if(this.streak>=3 && this.max<20){ this.max+=2; this.streak=0; }
-      win(`Yes, ${this.n}!`, ()=>this.round());
-    }));
+    stage.appendChild(choiceRow(items, x=>x, items.indexOf(this.n), ()=>win(`Yes, ${this.n}!`, ()=>this.round())));
   }
 };
 
 /* ---------- Game: Patterns (ages 4-5) ---------- */
 const patSets = [['🍎','🍌','🍇'],['🔴','🔵','🟡'],['🐶','🐱','🐰'],['⭐','🌙','☀️'],['🚗','🚌','🚀'],['🍓','🥕','🥦']];
 const pattern = {
-  level:0, streak:0, missing:false,
+  level:0, missing:false,
   // AB first, then ABC and AABB, then a missing piece, then trickier units
   levels:[{units:['AB'],missing:0,n:3},{units:['AB','ABC','AABB'],missing:0,n:4},{units:['AB','ABC','AABB'],missing:.4,n:4},{units:['ABC','AABB','ABB','AAB'],missing:.5,n:4}],
-  ease(){ easeLevel(this); },
   hear(){ say(this.missing ? `Who's missing?` : `Who comes next?`); },
   round(){
     locked=false;
@@ -878,7 +877,7 @@ const pattern = {
     const decoys = shuffle(patSets.filter(p=>!p.some(x=>set.includes(x))).flat()).slice(0, lv.n-used.length);
     const items = shuffle([...used, ...decoys]);
     stage.appendChild(choiceRow(items, x=>x, items.indexOf(answer), ()=>{
-      q.className=''; q.textContent=answer; levelUp(this);
+      q.className=''; q.textContent=answer; 
       win(this.missing ? 'Yes! Back in line. The parade keeps marching!' : 'Yes! The parade keeps marching!', ()=>this.round());
     }));
     this.hear();
@@ -888,15 +887,14 @@ const pattern = {
 /* ---------- Game: More / fewer / bigger number (ages 4-5) ---------- */
 const things = ['🍎','🍪','🥜','🍓','🍌','🧁','🍉','🥕','🍇','🍒'];
 const more = {
-  mode:'more', level:0, streak:0,
+  mode:'more', level:0,
   // more/fewer with small, far-apart amounts first; sizes, then numbers to 10, then to 20
   levels:[{modes:['more','fewer']},{modes:['more','fewer','bigger','smaller']},{modes:['more','fewer','bigger','smaller','num','numSmall']},{modes:['more','fewer','num','num','numSmall','bigger','smaller']}],
-  ease(){ easeLevel(this); },
   hear(){ say({more:'Which side has more?', fewer:'Which side has fewer?', num:'Which number is bigger?', numSmall:'Which number is smaller?', bigger:'Which one is biggest?', smaller:'Which one is smallest?'}[this.mode]); },
   side(content, size, i, correct, line){
     const s = el('button','side', content); s.style.fontSize = size;
     s.onclick = ()=>{ if(locked) return;
-      if(i===correct){ s.classList.add('right'); levelUp(this); win(line, ()=>this.round()); }
+      if(i===correct){ s.classList.add('right'); win(line, ()=>this.round()); }
       else tryAgain(s); };
     return s;
   },
@@ -947,10 +945,9 @@ const letters = [
   ['V','vvv','van','🚐'],['W','wuh','whale','🐳'],['Y','yuh','yo-yo','🪀'],['Z','zzz','zebra','🦓']
 ];
 const lettersGame = {
-  t:null, last:null, reverse:false, level:0, streak:0,
+  t:null, last:null, reverse:false, level:0,
   // big letters and 3 pictures first; little letters at level 2; picture-to-letter at level 3
   levels:[0,1,2],
-  ease(){ easeLevel(this); },
   hear(){
     const [L,s,word]=this.t;
     if(this.reverse) say(`What does ${word} start with?`);
@@ -974,7 +971,7 @@ const lettersGame = {
       const card = el('button','letter', emoji); card.style.color='inherit';
       card.onclick = ()=>this.hear(); stage.appendChild(card);
       stage.appendChild(choiceRow(items, x=>`<span style="color:var(--tomato)">${show(x[0])}</span>`, items.indexOf(this.t), ()=>{
-        levelUp(this); win(`Yes! ${word} starts with ${letterName(L)}.`, ()=>this.round());
+        win(`Yes! ${word} starts with ${letterName(L)}.`, ()=>this.round());
       }));
     } else {
       setPrompt(friendPrompt('letters', `Who gets the ${L} letter?`));
@@ -982,7 +979,7 @@ const lettersGame = {
       card.setAttribute('aria-label','Hear the letter '+L);
       card.onclick = ()=>this.hear(); stage.appendChild(card);
       stage.appendChild(choiceRow(items, x=>x[3], items.indexOf(this.t), ()=>{
-        levelUp(this); win(`Yes! ${word} starts with ${letterName(L)}.`, ()=>this.round());
+        win(`Yes! ${word} starts with ${letterName(L)}.`, ()=>this.round());
       }));
     }
     this.hear();
@@ -994,8 +991,8 @@ const addItems = [['🍎','apple','apples'],['⭐','star','stars'],['🐟','fish
   ['🎈','balloon','balloons'],['🐞','ladybug','ladybugs'],['🍓','strawberry','strawberries'],['🚗','car','cars']];
 const NUTTY_ITEMS = [['🌰','acorn','acorns'],['🍎','apple','apples'],['🍓','strawberry','strawberries'],['🍄','mushroom','mushrooms'],['🍪','cookie','cookies'],['🍒','cherry','cherries']];
 const add = {
-  ease(){ this.maxSum = Math.max(5, this.maxSum-1); this.streak=0; },
-  maxSum:5, streak:0, rounds:0, a:0, b:0, it:null, countOn:false,
+  levels:[5,6,7,8,9,10].map(maxSum=>({maxSum})), level:0,
+  rounds:0, a:0, b:0, it:null, countOn:false,
   word(n){ return n===1 ? this.it[1] : this.it[2]; },
   hear(){
     const {a,b} = this;
@@ -1003,7 +1000,8 @@ const add = {
   },
   round(){
     locked=false; this.rounds++;
-    let a,b; do{ a=rand(1,this.maxSum-1); b=rand(1,this.maxSum-a); } while(a===this.a && b===this.b);
+    const {maxSum} = this.levels[this.level];
+    let a,b; do{ a=rand(1,maxSum-1); b=rand(1,maxSum-a); } while(a===this.a && b===this.b);
     this.a=a; this.b=b; this.it=pick(NUTTY_ITEMS);
     // Later: first group becomes just a number, so she "counts on" from it
     this.countOn = this.rounds>5 && Math.random()<0.4;
@@ -1021,8 +1019,6 @@ const add = {
     const items = shuffle([...opts]);
     stage.appendChild(choiceRow(items, x=>x, items.indexOf(sum), ()=>{
       stage.querySelector('.q2').textContent = sum;
-      this.streak++;
-      if(this.streak>=3 && this.maxSum<10){ this.maxSum++; this.streak=0; }
       win(`Yes! ${a} plus ${b} is ${sum}.`, ()=>this.round());
     }));
     this.hear();
@@ -1076,8 +1072,8 @@ const rhyme = {
 
 /* ---------- NEW Game: Take Away (subtraction within 10) ---------- */
 const takeaway = {
-  ease(){ this.maxA = Math.max(5, this.maxA-1); this.streak=0; },
-  maxA:5, streak:0, rounds:0, a:0, b:0, it:null, phase:'tap', auto:false,
+  levels:[5,6,7,8,9,10].map(maxA=>({maxA})), level:0,
+  rounds:0, a:0, b:0, it:null, phase:'tap', auto:false,
   word(n){ return n===1 ? this.it[1] : this.it[2]; },
   hear(){
     const {a,b} = this;
@@ -1086,7 +1082,7 @@ const takeaway = {
   },
   round(){
     locked=false; this.rounds++;
-    let a,b; do{ a=rand(2,this.maxA); b=rand(1,a-1); } while(a===this.a && b===this.b);
+    let a,b; do{ a=rand(2,this.levels[this.level].maxA); b=rand(1,a-1); } while(a===this.a && b===this.b);
     this.a=a; this.b=b; this.it=pick(addItems);
     this.auto = this.rounds>5 && Math.random()<0.4;  // harder: already taken away, just figure it out
     qkey = `${a} − ${b}`;
@@ -1119,8 +1115,6 @@ const takeaway = {
     const items = shuffle([...opts]);
     stage.appendChild(choiceRow(items, x=>x, items.indexOf(ans), ()=>{
       stage.querySelector('.q2').textContent = ans;
-      this.streak++;
-      if(this.streak>=3 && this.maxA<10){ this.maxA++; this.streak=0; }
       win(`Ta-da! ${ans} left!`, ()=>this.round());
     }));
   }
@@ -1188,10 +1182,9 @@ rhyme.short    = function(){ return `Rhymes with ${this.t[0]}?`; };
 takeaway.short = function(){ return this.phase==='tap' ? `Take away ${this.b}.` : null; };
 /* ---------- NEW Game: Where does it go? (number line estimation) ---------- */
 const numline = {
-  level:0, streak:0, t:0, mode:'place', max:10, tol:1,
+  level:0, t:0, mode:'place', max:10, tol:1,
   // Levels: fewer labels = more estimating
   levels:[{max:10,labels:[0,5,10]},{max:10,labels:[0,10]},{max:20,labels:[0,10,20]},{max:20,labels:[0,20]}],
-  ease(){ easeLevel(this); },
   hear(){
     if(this.mode==='place') say(`Where does ${this.t} go?`);
     else say(`What number is Hop on?`);
@@ -1231,7 +1224,7 @@ const numline = {
         if(d<=this.tol){
           const star = el('div','nl-star','🥕'); star.style.left=this.pct(this.t)+'%'; line.appendChild(star);
           const sl = el('div','nl-label hit',this.t); sl.style.left=this.pct(this.t)+'%'; line.appendChild(sl);
-          levelUp(this);
+          
           win(d===0 ? `Exactly right! Hop found the carrot at ${this.t}!` : `So close! You found ${g}, and ${this.t} is right next to it. Great estimating!`, ()=>this.round());
         } else {
           miss(); uhoh();
@@ -1250,7 +1243,7 @@ const numline = {
       const items = shuffle([...opts]);
       stage.appendChild(choiceRow(items, x=>x, items.indexOf(this.t), ()=>{
         tag.textContent=this.t; tag.style.left=this.pct(this.t)+'%'; tag.classList.add('show');
-        levelUp(this);
+        
         win(`Yes! Hop is on ${this.t}!`, ()=>this.round());
       }));
     }
@@ -1445,13 +1438,12 @@ Object.assign(STATE_INFO, {
   SC:['South Carolina','It has warm beaches.'], TN:['Tennessee',"It's famous for music."]
 });
 const findState = {
-  level:0, streak:0, t:null, recent:[],
+  level:0, upAfter:3, t:null, recent:[],
   // Big and familiar first, tiny states last
   pools:[['TX','CA','FL','PA','NJ','NY','MI'],
          ['WA','OR','NV','AZ','NM','MT','CO','LA','ME','OH','GA','ID','UT','OK','MN'],
          ['WY','ND','SD','NE','KS','IA','MO','AR','MS','AL','TN','KY','IL','IN','WI','NC','SC','VA'],
          ['DE','MD','WV','RI','CT','MA','NH','VT']],
-  ease(){ easeLevel(this); },
   pool(){ return this.pools.slice(0,this.level+1).flat(); },
   hear(){ say(`Where is ${STATE_INFO[this.t][0]}?`); },
   round(){
@@ -1489,7 +1481,6 @@ const findState = {
                   && (document.elementFromPoint(e.clientX,e.clientY)===paths[t] || tr.width<40 || tr.height<40);
       if(hit){
         paths[t].classList.add('found');
-        this.streak++; if(this.streak>=2 && this.level<this.pools.length-1){ this.level++; this.streak=0; }
         factToast(`${STATE_INFO[t][0]}: ${STATE_INFO[t][1]}`);
         win(`Yes! That's ${STATE_INFO[t][0]}!`, ()=>this.round());
       } else {
@@ -1653,7 +1644,6 @@ const coop = {
     if(record) coopData.best = total;
     coopData.history.push({date:today(), total, daddy:dad, kid, win, p1:p1Name()});
     coopData.history = coopData.history.slice(-50);
-    if(win){ stars += 3; updateStars(); }
     saveSoon();
     const stage=$('#stage'); stage.innerHTML=''; setPrompt(record ? 'NEW RECORD!' : win ? 'We won!' : 'So close!');
     const card = el('div','coopcard end', `
@@ -1679,12 +1669,8 @@ const coop = {
     }
   }
 };
-// Extra-big celebration for a new team record
-function bigCelebrate(){
-  tone([523,659,784,1047,784,1047,1319],0.14);
-  for(let w=0; w<2; w++) setTimeout(()=>celebrate(), w*600);
-  const t = el('div','bigstar trophy','🏆'); document.body.appendChild(t); setTimeout(()=>t.remove(), 2600);
-}
+// A new team record: a longer chime. The end card already shows the trophy.
+const bigCelebrate = () => tone([523,659,784,1047,784,1047],0.14);
 Object.assign(games, { coop });
 coop.short = function(){ return this.phase==='turn' ? `${whoName(this.player())}'s turn.` : null; };
 /* ---------- Zippy & Pip art (original characters), with the child's dress-up ---------- */
@@ -1770,11 +1756,10 @@ function pipSVG(){
 /* ---------- NEW Game: Zippy's Rescue (plan a path = early coding) ---------- */
 const DIRS = {U:[-1,0,'⬆️','Up'], D:[1,0,'⬇️','Down'], L:[0,-1,'⬅️','Left'], R:[0,1,'➡️','Right']};
 const zippyGame = {
-  level:0, streak:0, plan:[], running:false, map:null,
+  level:0, plan:[], running:false, map:null,
   // 3x3 straight line, a turn, a first chimney; then 4x4; the x2 button only at the top level
   levels:[{n:3,min:1,max:2,blocks:0,straight:true},{n:3,min:2,max:3,blocks:0,turn:true},{n:3,min:3,max:3,blocks:1},
           {n:4,min:3,max:4,blocks:1},{n:4,min:4,max:5,blocks:2,loop:true}],
-  ease(){ easeLevel(this); },
   hear(){ say(`Tap arrows, then press Go!`); },
   gen(){
     const L = this.levels[this.level], n = L.n;
@@ -1879,7 +1864,6 @@ const zippyGame = {
     this.renderPlan();
     if(this.pos[0]===m.goal[0] && this.pos[1]===m.goal[1]){
       this.grid.querySelector('.kitty').classList.add('saved');
-      this.streak++; if(this.streak>=3 && this.level<this.levels.length-1){ this.level++; this.streak=0; }
       win(pick([`Yay! Zippy rescued the kitten!`,`Hooray! The kitten is safe! Great plan, ${kidName()}!`]), ()=>this.round());
     } else {
       miss(); uhoh(); sayIf('Almost! Swing to the kitten.');
@@ -2027,7 +2011,6 @@ const webTeam = {
     if(record) webData.best = total;
     webData.history.push({date:today(), total, p1off:a, kidoff:k, win, p1:p1Name()});
     webData.history = webData.history.slice(-50);
-    if(win){ stars += 3; updateStars(); }
     saveSoon();
     const stage=$('#stage'); stage.innerHTML=''; setPrompt(record ? 'NEW RECORD!' : win ? 'We won!' : 'So close!');
     const card = el('div','coopcard end', `
@@ -2117,8 +2100,6 @@ function flowerSVG(k, stage, cls=''){
   return `<svg viewBox="0 0 60 90" class="flsvg ${cls}" aria-hidden="true">${soil}${stem}${leaves}${head}${fly}</svg>`;
 }
 
-const daysSince = iso => iso ? Math.floor((new Date(today()) - new Date(iso)) / 864e5) : 999;
-const isThirsty = g => (g.stage||0) > 0 && (daysSince(g.lastPlayed) >= 2 || g.health < 35);
 const gardenTotal = () => GARDEN_ORDER.reduce((s,k)=>s+(gstat(k).stage||0), 0);
 function gardenSummary(){
   const n = st => GARDEN_ORDER.filter(k=>(gstat(k).stage||0)===st).length;
@@ -2133,9 +2114,8 @@ function renderGarden(){
     .sort((a,b)=> ((b.g.stage||0)-(a.g.stage||0)) || String(b.g.lastPlayed||'').localeCompare(String(a.g.lastPlayed||'')) || a.i-b.i)
     .map(x=>x.k);
   box.innerHTML = order.map(k=>{
-    const g = gstat(k), st = g.stage||0, th = isThirsty(g);
-    return `<button class="plot" data-game="${k}" aria-label="${FRIENDS[k].name}'s ${FLOWERS[k].name}: ${STAGE_NAME[st]}${th?', thirsty':''}">
-      ${flowerSVG(k, st)}${th?'<span class="drop">💧</span>':''}</button>`;
+    const st = gstat(k).stage||0;
+    return `<button class="plot" data-game="${k}" aria-label="${FRIENDS[k].name}'s ${FLOWERS[k].name}: ${STAGE_NAME[st]}">${flowerSVG(k, st)}</button>`;
   }).join('');
   box.querySelectorAll('.plot').forEach(b=>b.onclick=()=>startGame(b.dataset.game));
   $('#gardenLabel').textContent = `🌱 ${kidName()}'s garden · ${gardenSummary()}`;
@@ -2209,48 +2189,175 @@ function showVariety(k, next){
   say(`${FRIENDS[k].name.split(' ')[0]} says thank you!`);
 }
 
-/* ---------- Play timer (optional, set by grown-ups) ---------- */
-// Off by default. When time is up, the current round finishes, then the garden says goodbye.
-// While time is up, opening any solo game shows the goodbye card again (grown-ups can add 10 minutes).
-let visitStart = null, visitAnswers = 0, extraMs = 0, warned = false;
-const timerMs = () => settings.timer ? settings.timer*60000 + extraMs : Infinity;
-const timeLeft = () => visitStart ? timerMs() - (Date.now()-visitStart) : Infinity;
-const timeUp = () => timeLeft() <= 0;
+/* ---------- Parent controls: play timer, daily limit, quiet hours, wind-down ---------- */
+// All off by default except wind-down. When a limit is reached, the current round finishes, then the
+// garden says goodbye. Opening a solo game while a limit holds shows the goodbye card again.
+// Extra time and quiet-hours play go through the grown-ups check. Co-op games aren't limited.
+let visitStart = null, extraMs = 0, warned = false, quietOpenUntil = 0, resting = false;
+let usage = {};                                   // {YYYY-MM-DD: {ms, bonus}}: solo play time per day
+const dayUse = () => usage[today()] || (usage[today()] = {ms:0, bonus:0});
+const visitLeft = () => settings.timer && visitStart ? settings.timer*60000 + extraMs - (Date.now()-visitStart) : Infinity;
+const dayLeft = () => settings.daily ? settings.daily*60000 + dayUse().bonus - dayUse().ms : Infinity;
+const timeLeft = () => Math.min(visitLeft(), dayLeft());
+function quietNow(){
+  const {quietFrom:f, quietTo:t} = settings; if(f==null) return false;
+  const h = new Date().getHours();
+  return f > t ? (h >= f || h < t) : (h >= f && h < t);
+}
+// Why play is paused right now: 'quiet', 'day', 'visit', or '' when she can play
+function blockReason(){
+  if(quietNow() && Date.now() >= quietOpenUntil) return 'quiet';
+  if(dayLeft() <= 0) return 'day';
+  if(visitLeft() <= 0) return 'visit';
+  return '';
+}
+const timeUp = () => !!blockReason();
+// Count solo play time while a game is on screen and the app is visible (saved about every 30 s)
+let tickAt = Date.now(), unsaved = 0;
+setInterval(()=>{
+  const now = Date.now(), dt = Math.min(now - tickAt, 15000); tickAt = now;
+  if(!loaded || !current || current.noFlower || resting || document.hidden) return;
+  dayUse().ms += dt;
+  if((unsaved += dt) >= 30000){ unsaved = 0; saveSoon(); }
+}, 5000);
+function pruneUsage(){
+  const keep = new Set(lastDays(14));
+  Object.keys(usage).forEach(d=>{ if(!keep.has(d)) delete usage[d]; });
+}
+const DONE_TEXT = {
+  visit: ['🌅', 'Garden time is done!', "That's all the garden time for now"],
+  day:   ['🌅', 'All done for today!', "That's all the garden time for today"],
+  quiet: ['🌙', 'The garden is sleeping.', 'The garden friends are asleep']
+};
 function showTimesUp(next){
-  const stage = $('#stage'); stage.innerHTML=''; setPrompt('Garden time is done!');
+  const why = blockReason() || 'visit', [icon, line, head] = DONE_TEXT[why];
+  resting = true;
+  const stage = $('#stage'); stage.innerHTML=''; setPrompt(line);
   const grew = GARDEN_ORDER.filter(k=>gstat(k).lastStageDay===today());
   const helped = GARDEN_ORDER.filter(k=>gstat(k).lastPlayed===today());
   const names = helped.slice(0,3).map(k=>FRIENDS[k].name.split(' ')[0]);
   const card = el('div','coopcard', `
-    <div class="bigicon">🌅</div>
-    <p class="coopgoal"><b>That's all the garden time for today, ${kidName()}!</b><br>${names.length?`You helped ${names.join(', ')}.`:'Thanks for visiting the garden.'}</p>
+    <div class="bigicon">${icon}</div>
+    <p class="coopgoal"><b>${head}, ${kidName()}!</b><br>${why==='quiet' ? 'See you in the morning.' : names.length ? `You helped ${names.join(', ')}.` : 'Thanks for visiting the garden.'}</p>
     <div class="bedgarden">${(helped.length?helped:GARDEN_ORDER.slice(0,4)).map(k=>`<div class="bedplot${grew.includes(k)?' grew':''}">${flowerSVG(k, gstat(k).stage||0)}</div>`).join('')}</div>
     ${grew.length ? `<p class="cooprecent">Grew today: ${grew.map(k=>FLOWERS[k].name).join(', ')} 🌱</p>` : ''}`);
   const bye = el('button','bigbtn','Bye-bye, garden 👋'); bye.onclick = ()=>goHome();
-  card.appendChild(bye);
-  const more = el('button','holdbtn','Grown-ups: hold for 10 more minutes'); card.appendChild(more);
-  let tmr = null;
-  const start = e=>{ e.preventDefault(); more.classList.add('holding');
-    tmr = setTimeout(()=>{ more.classList.remove('holding'); extraMs += Date.now()-visitStart - timerMs() + 10*60000; warned=false; next ? next() : goHome(); }, 1500); };
-  const stop = ()=>{ clearTimeout(tmr); more.classList.remove('holding'); };
-  more.addEventListener('pointerdown', start); ['pointerup','pointerleave','pointercancel'].forEach(ev=>more.addEventListener(ev, stop));
-  stage.appendChild(card);
+  const more = el('button','holdbtn', why==='quiet' ? 'Grown-ups: open for 15 minutes' : 'Grown-ups: 10 more minutes');
+  more.onclick = async ()=>{
+    if(!await grownUpCheck()) return;
+    if(why==='quiet') quietOpenUntil = Date.now() + 15*60000;
+    else if(why==='day'){ dayUse().bonus += 10*60000; saveSoon(); }
+    else extraMs += Date.now()-visitStart - settings.timer*60000 - extraMs + 10*60000;
+    warned = false; resting = false;
+    if(timeUp()) return showTimesUp(next);                       // another limit still holds
+    next ? next() : goHome();
+  };
+  card.append(bye, more); stage.appendChild(card);
   tone([523,440,392,330],0.22);
-  say(`Garden time is done!`);
+  say(line);
 }
-// Called between rounds: time-up card, one-minute heads-up, or a nudge toward other friends
+
+// Wind-down: after she has played a few different games in one visit, the garden gets sleepy and
+// offers a calm goodbye, once. She can finish the game she's in; nothing pushes "one more".
+const visitGames = new Set();
+let restOffered = false;
+const windDownDue = k => settings.windDown && !restOffered && visitGames.size >= settings.windDown && visitPlays[k] >= 3;
+function showRest(k, next){
+  restOffered = true; document.body.classList.add('dusk');
+  const f = FRIENDS[k], first = f.name.split(' ')[0];
+  const stage = $('#stage'); stage.innerHTML=''; setPrompt('The garden is sleepy.');
+  const card = el('div','coopcard', `<div class="bigicon">${f.em}🌅</div>
+    <p class="coopgoal"><b>So much helping today, ${kidName()}!</b><br>The garden is getting sleepy.</p>`);
+  const bye = el('button','bigbtn','Bye-bye, garden 👋'); bye.onclick = ()=>goHome();
+  const stay = el('button','holdbtn',`Finish with ${first}`); stay.onclick = ()=>next();
+  card.append(bye, stay); stage.appendChild(card);
+  say('The garden is getting sleepy.');
+}
+
+// Called between rounds: limit card, one-minute heads-up, wind-down, or a nudge toward other friends
 function between(k, next){
   if(current && !current.noFlower && timeUp()) return showTimesUp(next);
   if(!warned && timeLeft() < 60000){ warned = true; say(`One more minute!`).then(next); return; }
+  if(windDownDue(k)) return showRest(k, next);
   if(varietyDue(k)) return showVariety(k, next);
   next();
+}
+
+/* ---------- Grown-ups check ---------- */
+// Guards the grown-ups area and extra play time. A times-table question by default, or a PIN a grown-up
+// sets. The PIN is stored as a hash, since people reuse PINs. "Forgot PIN?" asks a harder question
+// and clears it. This keeps little hands out; it isn't account security.
+async function pinHash(pin){
+  const text = 'bean-sprouts:' + pin;
+  if(window.crypto && crypto.subtle){
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  let h = 0x811c9dc5; for(const c of text){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }   // FNV-1a fallback
+  return 'f' + h.toString(16);
+}
+function mathQuestion(hard){
+  const a = hard ? rand(13,19) : rand(6,9), b = rand(6,9);
+  return {ask:`${a} × ${b} = ?`, answer:String(a*b)};
+}
+// mode: 'pin' or 'math' (the default check), or 'newpin' to set one. Resolves true when passed, false when cancelled.
+function grownUpCheck(mode = settings.pin ? 'pin' : 'math'){
+  return new Promise(resolve=>{
+    let q = null, typed = '', firstPin = null, fails = 0, lockUntil = 0;
+    const box = el('div','gate'), dlg = el('div','gatebox');
+    dlg.setAttribute('role','dialog'); dlg.setAttribute('aria-modal','true'); dlg.setAttribute('aria-label','Grown-ups check');
+    box.appendChild(dlg); document.body.appendChild(box);
+    const close = ok=>{ box.remove(); document.removeEventListener('keydown', onKey); resolve(ok); };
+    const need = () => mode==='math' ? q.answer.length : 4;
+    const title = () => mode==='math' ? `Grown-ups: ${q.ask}` : mode==='pin' ? 'Grown-ups: enter your PIN'
+      : firstPin ? 'Type the new PIN again' : 'Choose a 4-digit PIN';
+    function render(){
+      dlg.innerHTML = `<p class="gtitle">${title()}</p><div class="gdots" aria-live="polite">${mode==='math' ? (typed || '&nbsp;')
+        : Array.from({length:4},(_,i)=>`<i class="${i<typed.length?'on':''}"></i>`).join('')}</div>
+        <div class="gpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(d=>d==='' ? '<span></span>'
+          : `<button data-d="${d}" aria-label="${d==='⌫'?'Delete':d}">${d}</button>`).join('')}</div>
+        <div class="rbtns gfoot"><button class="rbtn small" data-act="cancel">Cancel</button>${mode==='pin'
+          ? '<button class="rbtn small" data-act="forgot">Forgot PIN?</button>' : ''}</div>`;
+      dlg.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>press(b.dataset.d));
+      dlg.querySelector('[data-act="cancel"]').onclick = ()=>close(false);
+      const f = dlg.querySelector('[data-act="forgot"]');
+      if(f) f.onclick = ()=>{ mode = 'math'; q = mathQuestion(true); q.clearsPin = true; typed=''; render(); };
+    }
+    async function press(d){
+      if(Date.now() < lockUntil) return;
+      if(d==='⌫'){ typed = typed.slice(0,-1); return render(); }
+      if(typed.length >= need()) return;
+      typed += d; render();
+      if(typed.length < need()) return;
+      let ok;
+      if(mode==='math') ok = typed===q.answer;
+      else if(mode==='pin') ok = (await pinHash(typed))===settings.pin;
+      else if(!firstPin){ firstPin = typed; typed=''; return render(); }
+      else ok = typed===firstPin;
+      if(ok){
+        if(mode==='newpin'){ settings.pin = await pinHash(typed); saveSoon(); }
+        if(q && q.clearsPin){ settings.pin = ''; saveSoon(); }
+        return close(true);
+      }
+      dlg.classList.remove('shake'); void dlg.offsetWidth; dlg.classList.add('shake');
+      if(++fails >= 3){ lockUntil = Date.now()+20000; fails = 0; }  // slow down button-mashing
+      if(mode==='math'){ const c = q.clearsPin; q = mathQuestion(c); q.clearsPin = c; }
+      if(mode==='newpin') firstPin = null;
+      typed=''; setTimeout(render, 350);
+    }
+    const onKey = e=>{ if(/^[0-9]$/.test(e.key)) press(e.key); else if(e.key==='Backspace') press('⌫'); else if(e.key==='Escape') close(false); };
+    document.addEventListener('keydown', onKey);
+    if(mode!=='pin' && mode!=='newpin') q = mathQuestion(false);
+    render();
+    dlg.querySelector('button').focus();
+  });
 }
 
 /* ---------- Progress tracking, the flower, streaks ---------- */
 // Each game keeps a flower "health" (0-100). First-try answers make it bloom;
 // wrong taps make it wilt, so guessing until something works doesn't pay off.
 let qkey = null, thinkUntil = 0;
-const stats = {};   // per game: {asked, firstTry, health, streak, best, items:{}, days:{}, stage, recent}
+const stats = {};   // per game: {asked, firstTry, health, streak, best, items:{}, days:{}, stage, recent, lvl, lvlRecent}
 const gameKey = () => Object.keys(games).find(k=>games[k]===current);
 const today = () => new Date().toLocaleDateString('en-CA');   // YYYY-MM-DD, local time
 function gstat(k){
@@ -2265,46 +2372,32 @@ function miss(){
   const g = gstat(k);
   g.health = Math.max(3, g.health - 12);          // wilts noticeably on each wrong tap
   if(qkey) g.streak = 0;
-  drawFlower(g.health, 'wilt'); updateStreak();
+  drawFlower(g.health, 'wilt');
   thinkUntil = Date.now() + 1200;                 // short pause so rapid-fire guessing doesn't work
   $('#stage').classList.add('thinking'); setTimeout(()=>$('#stage').classList.remove('thinking'), 1200);
   saveSoon();
 }
-// Returns extra words to cheer (e.g. a new record) and the new flower stage, if it grew
+// Returns the new flower stage if it grew (and any dress-up item that unlocked with it).
+// Streaks are kept for the grown-ups page only; nothing on her screen counts them.
 function recordAnswer(){
-  const k = gameKey(); if(!k) return {extra:'', grew:0};
+  const k = gameKey(); if(!k) return {grew:0};
   const g = gstat(k);
-  g.lastPlayed = today(); visitAnswers++; visitPlays[k] = (visitPlays[k]||0) + 1;
+  g.lastPlayed = today(); visitGames.add(k); visitPlays[k] = (visitPlays[k]||0) + 1;
   g.health = Math.min(100, g.health + (misses===0 ? 14 : misses===1 ? 2 : 0));
   drawFlower(g.health, misses===0 ? 'grow' : '');
-  let extra = '';
   if(qkey){                                       // memory match isn't scored: wrong flips are the game
     g.asked++; if(misses===0) g.firstTry++;
     const d = g.days[today()] || (g.days[today()] = {asked:0, firstTry:0});
     d.asked++; if(misses===0) d.firstTry++;
     const it = g.items[qkey] || (g.items[qkey] = {asked:0, missed:0, wrongTaps:0});
     it.asked++; if(misses>0){ it.missed++; it.wrongTaps += misses; }
-    if(misses===0){
-      g.streak++;
-      if(g.streak===1) g.runBase = g.best;            // best score before this run started
-      if(g.streak > g.best) g.best = g.streak;
-      // announce once, the moment she beats her old best (not on every answer after)
-      if(g.streak>=3 && g.streak===Math.max(g.runBase||0,2)+1) extra = `New record! ${g.streak} in a row!`;
-      if(!extra && g.streak>=5 && g.streak%5===0) extra = `Wow, ${g.streak} in a row!`;
-    } else g.streak = 0;
+    if(misses===0){ g.streak++; g.best = Math.max(g.best, g.streak); } else g.streak = 0;
   }
   const before = unlockedCount();
   const grew = tryGrow(k, g);
   const unlock = grew && unlockedCount() > before ? UNLOCKS[before].label : '';
-  updateStreak(); saveSoon();
-  return {extra, grew, unlock};
-}
-function updateStreak(){
-  const box = $('#streak'); if(!box) return;
-  const k = gameKey(), g = k && gstat(k);
-  $('#flower').style.setProperty('--size', g && k!=='memory' ? (1 + Math.min(g.streak,8)*0.05).toFixed(2) : 1);
-  if(!g || k==='memory'){ box.innerHTML=''; return; }
-  box.innerHTML = `<span title="In a row">🔥 ${g.streak}</span>${g.best?`<span class="best" title="Best ever">🏆 ${g.best}</span>`:''}`;
+  saveSoon();
+  return {grew, unlock};
 }
 // Block taps during the think pause (capture phase catches every game's buttons)
 ['click','pointerdown'].forEach(ev=>$('#stage').addEventListener(ev, e=>{
@@ -2341,7 +2434,8 @@ function initFlower(){
 }
 
 /* ---------- Settings ---------- */
-let settings = {name:'', timer:0, sfx:true, voice:true, natural:false};
+// quietFrom/quietTo: hours (0-23) when the garden sleeps; quietFrom null = off. pin: hash, '' = math check.
+let settings = {name:'', timer:0, daily:0, quietFrom:null, quietTo:7, windDown:4, pin:'', calmMotion:false, sfx:true, voice:true, natural:false};
 
 /* ---------- Saving ---------- */
 // Where progress lives, in order: Claude's artifact storage (in the Claude app), the family
@@ -2371,7 +2465,7 @@ const storage = {
   }
 };
 let loaded = false, canSave = false, saveTimer = null;
-const snapshot = () => JSON.stringify({v:2, stats, stars, voice5:savedVoice, coop:coopData, web:webData, hero, settings});
+const snapshot = () => JSON.stringify({v:2, stats, stars, voice5:savedVoice, coop:coopData, web:webData, hero, settings, usage});
 function applySaved(d){
   Object.keys(stats).forEach(k=>delete stats[k]);
   Object.assign(stats, d.stats || {});
@@ -2380,22 +2474,27 @@ function applySaved(d){
   if(d.web) webData = d.web;
   if(d.hero) hero = Object.assign({body:'purple', cape:'yellow', extra:'star'}, d.hero);
   if(d.settings) settings = Object.assign(settings, d.settings);
+  usage = d.usage && typeof d.usage==='object' ? d.usage : {}; pruneUsage();
   savedVoice = d.voice5 || null;              // older saved voices (voice4 and before) are ignored on purpose
   if(synth) pickVoice();
 }
 async function loadProgress(){
   try{
     const v = await storage.get();
-    if(v) applySaved(JSON.parse(v));
+    const d = v ? parseSave(v) : null;
+    if(v && !d) throw Object.assign(new Error('saved data unreadable'), {code:'damaged'});
+    if(d) applySaved(d);
     canSave = true;
   }catch(e){
-    // read_failed: data may exist but couldn't be read, so never overwrite it this visit
-    canSave = !(e && e.code === 'read_failed');
-    if(!canSave) $('#saveNote').textContent = "Couldn't load saved progress, so saving is paused this visit.";
+    // Saved data exists but couldn't be read or looks damaged: never overwrite it this visit
+    canSave = !(e && (e.code==='read_failed' || e.code==='damaged'));
+    if(!canSave){ logError('load', e); $('#saveNote').textContent = e.code==='damaged'
+      ? "Saved progress looks damaged, so saving is paused. Grown-ups can restore a backup."
+      : "Couldn't load saved progress, so saving is paused this visit."; }
   }
   const linkName = cleanName(new URLSearchParams(location.hash.slice(1)).get('name'));
   if(linkName) settings.name = linkName;
-  loaded = true; refreshHeroArt(); updateStars(); renderGarden(); showVoiceInfo();
+  loaded = true; applyMotion(); refreshHeroArt(); renderGarden(); showVoiceInfo();
   if(linkName) saveSoon();
 }
 function saveSoon(){
@@ -2403,7 +2502,8 @@ function saveSoon(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async()=>{
     try{ await storage.set(snapshot()); }
-    catch(e){ console.error('Save failed', e); }
+    catch(e){ logError('save', e); $('#saveNote').textContent = "Couldn't save progress just now. It will try again."; return; }
+    $('#saveNote').textContent = '';
   }, 500);
 }
 
@@ -2434,11 +2534,12 @@ function tricky(g){
   return Object.entries(g.items).filter(([,i])=>i.missed>0)
     .sort((a,b)=> (b[1].missed/b[1].asked - a[1].missed/a[1].asked) || (b[1].wrongTaps - a[1].wrongTaps)).slice(0,5);
 }
+const levelText = k => { const L = levelsOf(games[k]); return L ? ` · level ${Math.min(gstat(k).lvl||0, L.length-1)+1} of ${L.length}` : ''; };
 function played(){ return Object.keys(FLOWERS).map(k=>[k,gstat(k)]).filter(([,g])=>g.asked>0); }
 function summaryText(){
   const lines = [`Bean Sprouts: ${kidName()}'s progress as of ${new Date().toLocaleDateString()}`];
   played().forEach(([k,g])=>{
-    lines.push('', `${GAME_NAMES[k]} (${FLOWERS[k].name}: ${STAGE_NAME[g.stage||0]}): ${g.asked} questions, ${pct(g.firstTry,g.asked)}% first try, best streak ${g.best}`);
+    lines.push('', `${GAME_NAMES[k]} (${FLOWERS[k].name}: ${STAGE_NAME[g.stage||0]}): ${g.asked} questions, ${pct(g.firstTry,g.asked)}% first try, best streak ${g.best}${levelText(k)}`);
     const week = lastDays(7).filter(d=>g.days[d]).map(d=>`${dayLabel(d)} ${pct(g.days[d].firstTry,g.days[d].asked)}% (${g.days[d].asked})`);
     if(week.length) lines.push(`  Last 7 days: ${week.join(', ')}`);
     const t = tricky(g); if(t.length) lines.push(`  Trickiest: ${t.map(([q,i])=>`${q} (missed ${i.missed}/${i.asked})`).join('; ')}`);
@@ -2461,6 +2562,7 @@ function showReport(tab='progress'){
   $('#rClose').onclick = ()=>{ $('#report').classList.add('hidden'); renderGarden(); };
   if(tab==='progress') wireProgress();
   if(tab==='settings') wireSettings();
+  if(tab==='about') wireAbout();
 }
 function saveWhere(){
   if(!canSave && loaded) return "Saving is paused this visit (couldn't read saved data).";
@@ -2481,7 +2583,7 @@ function progressHTML(){
   list.forEach(([k,g])=>{
     const td = g.days[today()];
     html += `<h3>${FRIENDS[k].em} ${GAME_NAMES[k]}</h3>
-      <p>🌱 ${FLOWERS[k].name}: ${STAGE_NAME[g.stage||0]} · ${g.asked} questions · <b>${pct(g.firstTry,g.asked)}%</b> first try · 🏆 best streak <b>${g.best}</b></p>`;
+      <p>🌱 ${FLOWERS[k].name}: ${STAGE_NAME[g.stage||0]} · ${g.asked} questions · <b>${pct(g.firstTry,g.asked)}%</b> first try · 🏆 best streak <b>${g.best}</b>${levelText(k)}</p>`;
     if(td) html += `<p class="rlabel">Today: ${td.asked} questions, ${pct(td.firstTry,td.asked)}% first try</p>`;
     html += `<div class="week" aria-label="First-try percent, last 7 days">${lastDays(7).map(d=>{ const x=g.days[d];
       return `<div class="bar" title="${d}"><i style="height:${x?Math.max(4,Math.round(pct(x.firstTry,x.asked)*0.4)):0}px"></i><span>${dayLabel(d)[0]}</span></div>`; }).join('')}</div>`;
@@ -2489,7 +2591,10 @@ function progressHTML(){
     if(t.length) html += `<p class="rlabel">Trickiest:</p><ul>${t.map(([q,i])=>`<li>${q}, missed ${i.missed} of ${i.asked}</li>`).join('')}</ul>`;
   });
   return html + `<div class="rbtns"><button id="rCopy" class="rbtn">Copy summary</button><button id="rMove" class="rbtn">Move progress</button><button id="rReset" class="rbtn">Reset</button></div>
-    <textarea id="rText" class="hidden"></textarea><button id="rLoad" class="rbtn hidden">Load pasted progress</button>`;
+    <textarea id="rText" class="hidden" aria-label="Progress text"></textarea><button id="rLoad" class="rbtn hidden">Load pasted progress</button>
+    <h3>Backup</h3><p class="rsub">Save a file of all progress and settings, and restore it on any phone or after a reset.</p>
+    <div class="rbtns"><button id="rBackup" class="rbtn">Save backup file</button><button id="rRestore" class="rbtn">Restore from file</button>
+    <input type="file" id="rFile" accept="application/json,.json" class="hidden"></div><p class="rsub" id="rBackupNote"></p>`;
 }
 function wireProgress(){
   const ta = $('#rText');
@@ -2501,14 +2606,21 @@ function wireProgress(){
   // Move progress between copies (Claude app <-> hosted): copy here, paste there
   $('#rMove').onclick = ()=>{ ta.value = snapshot(); ta.classList.remove('hidden'); $('#rLoad').classList.remove('hidden'); ta.select(); };
   $('#rLoad').onclick = ()=>{
-    try{ applySaved(JSON.parse(ta.value)); canSave = true; saveSoon(); updateStars(); refreshHeroArt(); $('#rLoad').textContent = 'Loaded!'; }
-    catch(e){ $('#rLoad').textContent = "That text didn't work. Copy it again."; }
+    const d = parseSave(ta.value);
+    if(!d){ $('#rLoad').textContent = "That text didn't work. Copy it again."; return; }
+    applySaved(d); canSave = true; saveSoon(); refreshHeroArt(); applyMotion(); $('#rLoad').textContent = 'Loaded!';
+  };
+  $('#rBackup').onclick = ()=>{ downloadBackup(); $('#rBackupNote').textContent = 'Backup file saved.'; };
+  $('#rRestore').onclick = ()=>$('#rFile').click();
+  $('#rFile').onchange = e=>{
+    const f = e.target.files[0]; if(!f) return;
+    restoreBackup(f, ok=>{ $('#rBackupNote').textContent = ok ? 'Restored!' : "That file isn't a Bean Sprouts backup. Nothing changed."; if(ok) renderGarden(); });
   };
   let armed = false;
   $('#rReset').onclick = ()=>{
     if(!armed){ armed = true; $('#rReset').textContent = 'Tap again to erase all'; return; }
     Object.keys(stats).forEach(k=>delete stats[k]); stars = 0; coopData = {best:null, history:[], partner:coopData.partner}; webData = {best:null, history:[]};
-    updateStars(); saveSoon(); showReport('progress');
+    saveSoon(); showReport('progress');
   };
 }
 function skillsHTML(){
@@ -2518,11 +2630,24 @@ function skillsHTML(){
     <p class="rsub">Levels come from each game's flower: sprout = Starting, bud = Practicing, bloom = Getting it, butterfly = Mastered. Skill areas loosely follow the Head Start Early Learning Outcomes Framework. They're informal, not certified.</p></div>`;
 }
 function settingsHTML(){
-  const opts = [0,10,15,20,30,45].map(m=>`<option value="${m}"${settings.timer===m?' selected':''}>${m?m+' minutes':'Off'}</option>`).join('');
+  const sel = (id, cur, list) => `<select id="${id}">${list.map(([v,t])=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${t}</option>`).join('')}</select>`;
+  const mins = list => list.map(m=>[m, m ? m+' minutes' : 'Off']);
+  const hour = h => `${h%12||12} ${h<12?'AM':'PM'}`;
+  const used = Math.round(dayUse().ms/60000);
   return `<div class="rsettings">
     <label class="namefield">Child's name <input id="sName" maxlength="16" autocomplete="off" value="${cleanName(settings.name)}" placeholder="${DEFAULT_NAME}"></label>
-    <label class="tgl">⏱️ Play timer <select id="sTimer">${opts}</select></label>
-    <p class="rsub">When time is up, ${kidName()} finishes her round and the garden says goodbye. Co-op games aren't timed.</p>
+    <h3>Play limits</h3>
+    <label class="tgl">⏱️ Each visit ${sel('sTimer', settings.timer, mins([0,10,15,20,30,45]))}</label>
+    <label class="tgl">📅 Each day ${sel('sDaily', settings.daily, mins([0,15,20,30,45,60,90]))}</label>
+    <p class="rsub">Played today: ${used} minute${used===1?'':'s'}. Co-op games aren't counted.</p>
+    <label class="tgl">🌙 Garden sleeps from ${sel('sQuietFrom', settings.quietFrom ?? '', [['','Off'],...[17,18,19,20,21].map(h=>[h,hour(h)])])}
+      until ${sel('sQuietTo', settings.quietTo, [5,6,7,8,9].map(h=>[h,hour(h)]))}</label>
+    <label class="tgl">🌅 Wind down after ${sel('sWind', settings.windDown, [[0,'Off'],[3,'3 games'],[4,'4 games'],[5,'5 games']])}</label>
+    <p class="rsub">When a limit is reached, ${kidName()} finishes her round and the garden says goodbye. A grown-up can add time there.</p>
+    <label class="tgl">🔒 Grown-ups check: <b>${settings.pin ? 'PIN' : 'times-table question'}</b>
+      <button id="sPin" class="rbtn small">${settings.pin ? 'Remove PIN' : 'Set a PIN'}</button></label>
+    <h3>Sound</h3>
+    <label class="tgl"><input type="checkbox" id="sMotion"${settings.calmMotion?' checked':''}> Less motion${systemReduce?' (your phone already asks for this)':''}</label>
     <label class="tgl"><input type="checkbox" id="sSfx"${settings.sfx?' checked':''}> Sound effects</label>
     <label class="tgl"><input type="checkbox" id="sVoice"${settings.voice?' checked':''}> Voice</label>
     <label class="tgl">🔊 Voice <select id="voicePick"></select><button id="voiceTest" class="rbtn small" aria-label="Test voice">Test</button></label>
@@ -2531,6 +2656,16 @@ function settingsHTML(){
 function wireSettings(){
   $('#sName').onchange = e=>{ settings.name = cleanName(e.target.value); e.target.value = settings.name; saveSoon(); renderGarden(); };
   $('#sTimer').onchange = e=>{ settings.timer = +e.target.value; extraMs = 0; warned = false; saveSoon(); };
+  $('#sDaily').onchange = e=>{ settings.daily = +e.target.value; dayUse().bonus = 0; warned = false; saveSoon(); };
+  $('#sQuietFrom').onchange = e=>{ settings.quietFrom = e.target.value==='' ? null : +e.target.value; saveSoon(); };
+  $('#sQuietTo').onchange = e=>{ settings.quietTo = +e.target.value; saveSoon(); };
+  $('#sWind').onchange = e=>{ settings.windDown = +e.target.value; saveSoon(); };
+  $('#sPin').onclick = async ()=>{
+    if(settings.pin){ settings.pin = ''; saveSoon(); }
+    else await grownUpCheck('newpin');
+    showReport('settings');
+  };
+  $('#sMotion').onchange = e=>{ settings.calmMotion = e.target.checked; applyMotion(); saveSoon(); };
   $('#sSfx').onchange = e=>{ settings.sfx = e.target.checked; saveSoon(); };
   $('#sVoice').onchange = e=>{ settings.voice = e.target.checked; saveSoon(); };
   fillVoicePicker();
@@ -2545,10 +2680,18 @@ function wireSettings(){
 function aboutHTML(){
   return `<div class="about">
     <p><b>Bean Sprouts</b> is a learning garden made for ${kidName()}. Each game has a garden friend who needs help, and helping grows that friend's flower.</p>
-    <p><b>Healthy play:</b> no ads, no rewards for time spent, and an optional play timer. Flowers grow at most one stage per game per day, so the garden rewards trying many games over playing one game a lot.</p>
+    <p><b>Healthy play:</b> no ads, no streaks, scores or confetti on ${kidName()}'s screen, and no rewards for time spent. Flowers grow at most one stage per game per day, so the garden rewards trying many games over playing one game a lot. After a few games the garden gets sleepy and offers a goodbye, and Settings has visit and daily limits and sleep hours.</p>
     <p><b>Privacy:</b> no accounts for ${kidName()}, no tracking, and no data beyond her first name and progress, saved where the summary above says.</p>
     <p><b>Accessibility:</b> spoken instructions, large tap targets, light and dark mode, and reduced motion when the phone asks for it.</p>
+    <p><b>Works offline</b> once added to the Home Screen from the web link.</p>
+    ${errorLog.length ? `<h3>Problems seen on this device</h3><p class="rsub">${errorLog.length} logged, newest ${new Date(errorLog[errorLog.length-1].at).toLocaleString()}.</p>
+      <div class="rbtns"><button id="aErrCopy" class="rbtn small">Copy problem report</button><button id="aErrClear" class="rbtn small">Clear</button></div>` : ''}
     <p class="rsub">Version ${VERSION}</p></div>`;
+}
+function wireAbout(){
+  const c = $('#aErrCopy'); if(!c) return;
+  c.onclick = async ()=>{ try{ await navigator.clipboard.writeText(JSON.stringify(errorLog, null, 1)); c.textContent = 'Copied!'; }catch(e){ c.textContent = "Couldn't copy"; } };
+  $('#aErrClear').onclick = ()=>{ errorLog.length = 0; try{ localStorage.removeItem(ERR_KEY); }catch(e){ /* blocked */ } showReport('about'); };
 }
 
 /* ---------- Game: Dottie's day (telling time) ---------- */
@@ -2568,10 +2711,9 @@ function clockSVG(h, m=0, glow=0){
     <circle cx="50" cy="50" r="4" fill="#1E2A4A"/></svg>`;
 }
 const clockGame = {
-  level:0, streak:0, mode:'find', h:8, m:0, setH:12,
+  level:0, mode:'find', h:8, m:0, setH:12,
   // Whole hours first; reading, then setting the hand, then "half past" at the top level
   levels:[{modes:['find'],n:3,half:false},{modes:['find','read'],n:3,half:false},{modes:['find','read','set'],n:4,half:false},{modes:['find','read','set'],n:4,half:true}],
-  ease(){ easeLevel(this); },
   hear(){
     const t = timeWords(this.h,this.m);
     if(this.mode==='find') say(`Which clock says ${t}?`);
@@ -2641,7 +2783,7 @@ const clockGame = {
     pad.append(back, fwd, check); stage.appendChild(pad);
   },
   right(){
-    levelUp(this);
+    
     win(`Yes! Dottie ${DOTTIE_DAY[this.h][0]}!`, ()=>this.round());
   }
 };
@@ -2656,9 +2798,8 @@ const WORDS4 = [['fish','🐟'],['frog','🐸'],['duck','🦆'],['star','⭐'],[
 const SOUNDS = {a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'hhh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'aw',p:'puh',
   r:'rrr',s:'sss',t:'tuh',u:'uh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz'};
 const wordsGame = {
-  level:0, streak:0, w:null, last:null,
+  level:0, w:null, last:null,
   levels:[{first:true,n:2},{first:true,n:3},{n:3},{n:4,alike:true},{n:4,alike:true,long:true}],
-  ease(){ easeLevel(this); },
   hear(){
     const L = this.levels[this.level];
     if(L.first) say(`Which one starts with ${SOUNDS[this.w[0][0]]}?`);
@@ -2692,7 +2833,7 @@ const wordsGame = {
     stage.appendChild(card);
     const btn = el('button','rbtn soundout','🔈 Sound it out'); btn.onclick = ()=>this.soundOut(card); stage.appendChild(btn);
     const items = shuffle([this.w, ...this.distractors(L)]);
-    const row = choiceRow(items, x=>x[1], items.indexOf(this.w), ()=>{ levelUp(this);
+    const row = choiceRow(items, x=>x[1], items.indexOf(this.w), ()=>{
       win(L.first ? `Yes! ${word} starts with ${SOUNDS[word[0]]}.` : `Yes! That says ${word}!`, ()=>this.round()); });
     row.classList.add('wordchoices'); if(L.n===3) row.classList.add('three');
     // after 2 wrong taps, sound it out automatically (choiceRow adds the glow hint after 3)
@@ -2742,10 +2883,9 @@ function resample(pts, step=2.5){
   return out;
 }
 const traceGame = {
-  level:0, streak:0, item:null, last:null,
+  level:0, upAfter:3, item:null, last:null,
   tol:[14,12.5,11,9.8,8.4],                       // how far off the dots she can wander, per level
   levels:TRACES,
-  ease(){ easeLevel(this); },
   hear(){ say(`Start on green. Follow the dots!`); },
   short(){ return `${this.item[0]}.`; },
   round(){
@@ -2809,7 +2949,7 @@ const traceGame = {
     this.drawing = false; pip(4 + this.si);
     if(++this.si < this.strokes.length){ this.pi = 0; this.marks(); sayIf('Now the next line!'); return; }
     this.svg.querySelector('.trails').classList.add('done'); this.svg.querySelector('.marks').innerHTML = '';
-    levelUp(this, 2);
+    
     win(`Beautiful ${this.item[0]}!`, ()=>this.round());
   }
 };
@@ -2824,7 +2964,7 @@ const SHAPES = {
   star:     ['star cookie',   ()=>`<polygon points="50,12 61,38 89,39 67,57 75,85 50,69 25,85 33,57 11,39 39,38" fill="#FFC93C" stroke="#1E2A4A" stroke-width="3" stroke-linejoin="round"/>`],
   heart:    ['jam cookie',    ()=>`<path d="M50 84 C20 62 12 44 22 30 C32 18 46 22 50 34 C54 22 68 18 78 30 C88 44 80 62 50 84Z" fill="#FF5A4E" stroke="#1E2A4A" stroke-width="3"/>`]
 };
-const shapeSVG = (k, r=0) => `<svg viewBox="0 0 100 100" aria-label="${k}">${SHAPES[k][1](r)}</svg>`;
+const shapeSVG = (k, r=0) => `<svg viewBox="0 0 100 100" role="img" aria-label="${k}">${SHAPES[k][1](r)}</svg>`;
 const LOOKALIKE = {square:'rectangle', rectangle:'square', circle:'oval', oval:'circle'};
 const PICNIC_ITEMS = [['apple','🍎'],['juice box','🧃'],['banana','🍌'],['cookie','🍪']];
 // Where the item (i) and the basket(s) (b) sit in a 100x100 picture for each position word
@@ -2842,14 +2982,13 @@ function positionSVG(pos, item){
   return `<svg viewBox="0 0 100 100">${P.small ? item_+baskets : baskets+item_}</svg>`;
 }
 const shapesGame = {
-  level:0, streak:0, mode:'shape', last:null,
+  level:0, mode:'shape', last:null,
   levels:[
     {shapes:['circle','square','triangle'], n:3, pos:['above','below'], word:0},
     {shapes:['circle','square','triangle','rectangle','star','heart'], n:4, pos:['above','below','next to'], word:.4},
     {shapes:['circle','square','triangle','rectangle','oval','star','heart'], n:4, pos:['above','below','next to','inside'], word:.5, alike:true, rotate:true},
     {shapes:['circle','square','triangle','rectangle','oval','star','heart'], n:4, pos:['above','below','next to','inside','between'], word:.5, alike:true, rotate:true}
   ],
-  ease(){ easeLevel(this); },
   hear(){
     if(this.mode==='shape') say(`Find the ${this.t}!`);
     else if(this.mode==='word') say(`Read it, then find the shape!`);
@@ -2881,7 +3020,7 @@ const shapesGame = {
       else setPrompt(friendPrompt('shapes', `Find the ${t}!`));
     }
     const cols = items.length===3 ? 3 : 2, size = fitCell(items.length, cols, this.mode==='word' ? 150 : 60);
-    const row = choiceRow(items, render, correct, ()=>{ levelUp(this); win(this.winLine(), ()=>this.round()); });
+    const row = choiceRow(items, render, correct, ()=>{ win(this.winLine(), ()=>this.round()); });
     row.classList.add('picgrid');
     row.style.gridTemplateColumns = `repeat(${cols}, ${size}px)`; row.style.gridAutoRows = size+'px';
     stage.appendChild(row);
@@ -2907,9 +3046,8 @@ const ORDERS = [
   {name:'baby to grown-up', items:['👶','🧒','🧑','👵']}, {name:'fewest to most', items:['🍎','🍎🍎','🍎🍎🍎','🍎🍎🍎🍎'], small:true}
 ];
 const sortGame = {
-  level:0, streak:0, mode:'odd',
+  level:0, mode:'odd',
   levels:[{modes:['odd','sort'],n:3,count:4},{modes:['odd','sort'],n:4,count:6},{modes:['odd','sort','order'],n:4,count:6,len:3},{modes:['odd','sort','order'],n:4,count:6,len:4}],
-  ease(){ easeLevel(this); },
   hear(){
     if(this.mode==='odd') say(`Which one doesn't belong?`);
     else if(this.mode==='sort') say(`Which boat does it go in?`);
@@ -2930,7 +3068,7 @@ const sortGame = {
     qkey = `Odd one out: ${a} vs ${b}`;
     setPrompt(friendPrompt('sort', "Which one doesn't belong?"));
     const items = shuffle([...same, odd]);
-    const row = choiceRow(items, x=>`<span class="bigemoji">${x}</span>`, items.indexOf(odd), ()=>{ levelUp(this);
+    const row = choiceRow(items, x=>`<span class="bigemoji">${x}</span>`, items.indexOf(odd), ()=>{
       win(`Yes! That one doesn't belong.`, ()=>this.round()); });
     stage.appendChild(row);
   },
@@ -2961,7 +3099,7 @@ const sortGame = {
     this.queue.shift(); pip(6 - this.queue.length);
     bin.querySelector('.binitems').textContent += x;
     if(this.queue.length) this.show();
-    else { this.countEl.textContent=''; levelUp(this); win(`All sorted! Ollie's boats are ready to go!`, ()=>this.round()); }
+    else { this.countEl.textContent=''; win(`All sorted! Ollie's boats are ready to go!`, ()=>this.round()); }
   },
   order(stage, L){
     const pool = ORDERS.filter(o=>o.items.length<=L.len);
@@ -2979,7 +3117,7 @@ const sortGame = {
         if(i!==this.next) return tryAgainSay(b, `Hmm, what comes ${this.next===0?'first':'next'}?`);
         b.classList.add('used'); const slot = slots.children[this.next];
         slot.classList.add('filled'); slot.innerHTML = `<span class="${cls}">${x}</span>`; pip(this.next+3);
-        if(++this.next===this.seq.items.length){ levelUp(this); win(`Yes! All lined up!`, ()=>this.round()); }
+        if(++this.next===this.seq.items.length){ win(`Yes! All lined up!`, ()=>this.round()); }
       };
       row.appendChild(b);
     });
@@ -2987,6 +3125,54 @@ const sortGame = {
   }
 };
 Object.assign(games, { clock: clockGame, words: wordsGame, trace: traceGame, shapes: shapesGame, sort: sortGame });
+
+/* ---------- Reliability: error log, backups, offline ---------- */
+// Errors are kept on this device (last 10) for the grown-ups page, so a problem can be reported.
+// During a game she sees one calm line, and the home button always works.
+const ERR_KEY = 'bean-sprouts-errors';
+const errorLog = (()=>{ try{ return JSON.parse(localStorage.getItem(ERR_KEY)) || []; }catch(e){ return []; } })();
+function logError(where, e){
+  const msg = String(e && (e.stack || e.message) || e).slice(0, 400);
+  errorLog.push({at:new Date().toISOString(), where, game:gameKey() || '', v:VERSION, msg});
+  errorLog.splice(0, errorLog.length-10);
+  try{ localStorage.setItem(ERR_KEY, JSON.stringify(errorLog)); }catch(_){ /* storage full or blocked */ }
+}
+let errShownAt = 0;
+function onAppError(e){
+  logError('app', e);
+  if(!current || Date.now()-errShownAt < 10000) return;
+  errShownAt = Date.now();
+  const t = el('div','errtoast','Oops! Tap 🏠 to pick a game.'); document.body.appendChild(t); setTimeout(()=>t.remove(), 4000);
+}
+window.addEventListener('error', e=>onAppError(e.error || e.message));
+window.addEventListener('unhandledrejection', e=>onAppError(e.reason));
+
+// A saved game must look like ours before it replaces anything
+function validSave(d){
+  const obj = x => x && typeof x==='object' && !Array.isArray(x);
+  return obj(d) && d.v===2 && obj(d.stats) && Object.values(d.stats).every(obj) && (d.settings==null || obj(d.settings));
+}
+function parseSave(text){
+  let d; try{ d = JSON.parse(text); }catch(e){ return null; }
+  return validSave(d) ? d : null;
+}
+function downloadBackup(){
+  const blob = new Blob([snapshot()], {type:'application/json'});
+  const a = el('a'); a.href = URL.createObjectURL(blob); a.download = `bean-sprouts-backup-${today()}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+}
+function restoreBackup(file, done){
+  const r = new FileReader();
+  r.onload = ()=>{ const d = parseSave(r.result); if(d){ applySaved(d); canSave = true; saveSoon(); refreshHeroArt(); applyMotion(); } done(!!d); };
+  r.onerror = ()=>done(false);
+  r.readAsText(file);
+}
+
+function applyMotion(){ reduceMotion = systemReduce || !!settings.calmMotion; document.body.classList.toggle('reduce', reduceMotion); }
+
+// Offline play once installed on the Home Screen. Not in the Claude app, which hosts the page itself.
+if('serviceWorker' in navigator && location.protocol==='https:' && !window.storage)
+  navigator.serviceWorker.register('sw.js').catch(e=>logError('offline', e));
 
 /* ---------- Home: brand, splash, menu ---------- */
 const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="47" rx="17" ry="11" fill="#8B5A2B"/><path d="M23 45 q9 5 18 0" stroke="#A9713D" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -3009,7 +3195,7 @@ function renderMenu(){
 /* ---------- Boot ---------- */
 document.querySelectorAll('.logo, .slogo').forEach(x=>x.innerHTML = LOGO);
 renderMenu();
-$('#reportBtn').onclick = ()=>showReport();
+$('#reportBtn').onclick = async ()=>{ if(await grownUpCheck()) showReport(); };
 $('#designBtn').onclick = ()=>openHeroDesigner();
 initFlower();
 loadProgress();

@@ -471,7 +471,7 @@ const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.
 const systemReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let reduceMotion = systemReduce;                 // also on when a grown-up picks "Less motion"
 
-const VERSION = '2.10.1';
+const VERSION = '2.10.2';
 // The child's name is a setting, so the file itself carries no name.
 const DEFAULT_NAME = 'Sprout';
 const cleanName = s => String(s||'').replace(/[^\p{L} '-]/gu,'').trim().slice(0,16);
@@ -485,11 +485,13 @@ const aOrAn = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 // iOS can list two Samanthas. The upgrade wins: first one named Enhanced/Premium, then one whose
 // voiceURI isn't "compact" (the basic build), then the later of two unlabeled ones (iOS lists basic first).
 const synth = window.speechSynthesis;
-let voice = null, voices = [], savedVoice = null;     // savedVoice: "name#n" (n-th voice with that name)
+let voice = null, voices = [], savedVoice = null, voiceCount = -1;   // savedVoice: a voiceId the grown-up picked
 const novelty = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley/i;
 const quality = v => /premium/i.test(v.voiceURI+v.name) ? 'Premium' : /enhanced/i.test(v.voiceURI+v.name) ? 'Enhanced' : '';
 const isCompact = v => /compact/i.test(v.voiceURI);
-const voiceId = v => `${v.name}#${voices.filter(x=>x.name===v.name).indexOf(v)}`;
+// The system id (voiceURI) stays the same whatever order the phone lists voices in; "#n" only when two share one
+const voiceKey = v => v.voiceURI || v.name;
+const voiceId = v => { const same = voices.filter(x=>voiceKey(x)===voiceKey(v)); return voiceKey(v) + (same.length>1 ? '#'+same.indexOf(v) : ''); };
 function voiceLabel(v){
   const same = voices.filter(x=>x.name===v.name), q = quality(v), nm = v.name.replace(/\s*\(.*?\)/,'');
   if(q) return `${nm} · ${q} ✅`;
@@ -499,7 +501,8 @@ function voiceLabel(v){
 }
 function pickVoice(){
   if(!synth) return;
-  voices = synth.getVoices().filter(v=>/^en/i.test(v.lang) && !novelty.test(v.name))
+  const all = synth.getVoices(); voiceCount = all.length;
+  voices = all.filter(v=>/^en/i.test(v.lang) && !novelty.test(v.name))
     .sort((a,b)=> (/samantha/i.test(b.name)-/samantha/i.test(a.name)) || (!!quality(b)-!!quality(a)) || (/en[-_]US/i.test(b.lang)-/en[-_]US/i.test(a.lang)));
   const sams = voices.filter(v=>/samantha/i.test(v.name));
   const upgradedSam = sams.find(quality) || (sams.some(isCompact) && sams.find(v=>!isCompact(v))) || sams[1] || sams[0];
@@ -530,6 +533,7 @@ function sayNatural(text, resolve){
   return a;
 }
 function sayPhone(text, resolve){
+  if(synth.getVoices().length !== voiceCount) pickVoice();   // the list filled in after load: choose again
   const u = new SpeechSynthesisUtterance(text);
   if(voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
   u.rate = 0.95; u.pitch = 1.05;
@@ -2521,7 +2525,7 @@ const storage = {
   }
 };
 let loaded = false, canSave = false, saveTimer = null;
-const snapshot = () => JSON.stringify({v:2, stats, stars, voice5:savedVoice, coop:coopData, web:webData, hero, settings, usage});
+const snapshot = () => JSON.stringify({v:2, stats, stars, voice6:savedVoice, coop:coopData, web:webData, hero, settings, usage});
 function applySaved(d){
   Object.keys(stats).forEach(k=>delete stats[k]);
   Object.assign(stats, d.stats || {});
@@ -2531,7 +2535,7 @@ function applySaved(d){
   if(d.hero) hero = Object.assign({body:'purple', cape:'yellow', extra:'star'}, d.hero);
   if(d.settings) settings = Object.assign(settings, d.settings);
   usage = d.usage && typeof d.usage==='object' ? d.usage : {}; pruneUsage();
-  savedVoice = d.voice5 || null;              // older saved voices (voice4 and before) are ignored on purpose
+  savedVoice = d.voice6 || null;              // older saved picks (voice5 and before) used list order, so they're ignored on purpose
   if(synth) pickVoice();
 }
 async function loadProgress(){

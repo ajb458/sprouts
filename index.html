@@ -59,7 +59,16 @@ button:focus-visible{outline:5px solid var(--grape);outline-offset:4px}
   min-height:88px;justify-content:center;
 }
 .tile:active{transform:translateY(6px);border-bottom-width:4px}
-.tile .em{font-size:clamp(28px,8vw,50px);line-height:1}
+.tile .em{font-size:clamp(28px,8vw,50px);line-height:1;display:flex;align-items:flex-end;justify-content:center}
+.fart{display:block;width:100%;height:100%;overflow:visible}
+.tile .tart{display:block;width:clamp(44px,12vw,62px);height:clamp(44px,12vw,62px)}
+.tile .ttopic{font-size:clamp(18px,5vw,28px);margin-left:-6px}
+.tile .tart + .ttopic{align-self:flex-end}
+#prompt .buddy{width:1.35em;height:1.35em;vertical-align:-.3em}
+.storybox .sfriend{width:130px;height:130px;margin:0 auto}
+.bigicon .bigart{display:inline-block;width:72px;height:72px;vertical-align:middle}
+.tinyart{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.2em}
+.nextfriends .tile .tart{width:56px;height:56px}
 .tile .nm{font-size:clamp(13px,3.5vw,20px);font-weight:800;line-height:1.1;text-align:center}
 .t1{background:var(--tomato);border-color:var(--tomato-d)}
 .t2{background:var(--sun);border-color:var(--sun-d)}
@@ -556,7 +565,7 @@ const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.
 const systemReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let reduceMotion = systemReduce;                 // also on when a grown-up picks "Less motion"
 
-const VERSION = '2.7.0';
+const VERSION = '2.8.0';
 // The child's name is a setting, so the file itself carries no name.
 const DEFAULT_NAME = 'Sprout';
 const cleanName = s => String(s||'').replace(/[^\p{L} '-]/gu,'').trim().slice(0,16);
@@ -794,7 +803,7 @@ function startGame(name){
 // and a three-word caption (the only spoken part). Tap to skip.
 function showStory(k){
   const f = FRIENDS[k];
-  const card = el('div','storycard', `<div class="storybox"><div class="sfriend">${f.em}</div>
+  const card = el('div','storycard', `<div class="storybox"><div class="sfriend">${friendArt(k)}</div>
     <div class="sscene">${f.scene.map((e,i)=>`<span style="animation-delay:${.3+i*.25}s">${e}</span>`).join('')}</div>
     <div class="scap">${f.story}</div></div>`);
   card.setAttribute('role','button'); card.setAttribute('aria-label', f.story);
@@ -2094,7 +2103,79 @@ const FRIENDS = {
   music:    {em:'🐒', name:'Momo the monkey',     story:"Momo's jungle band!",    scene:['🥁','🎵','🪇']},
   create:   {em:'🦎', name:'Coco the chameleon',  story:"Coco's art corner!",     scene:['🖍️','🎨','🌈']}
 };
-const friendPrompt = (k, text) => ({em: FRIENDS[k].em, text});
+/* ---------- Garden friends: original drawn characters ---------- */
+// One picture-book style for every friend: round shapes, a soft outline, the same big eyes and blush.
+// Each drawing is a 100×100 SVG built from a few shared parts, so friends look like one family.
+const ART_LINE = 'stroke="#1E2A4A" stroke-opacity=".28" stroke-width="1.6" stroke-linejoin="round"';
+const c_ = (x,y,r,f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const e_ = (x,y,rx,ry,f,rot=0) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"${rot?` transform="rotate(${rot} ${x} ${y})"`:''}/>`;
+const p_ = (d,f,more='') => `<path d="${d}" fill="${f}" ${more}/>`;
+function eyes_(y, gap=11, r=5, x=50){
+  return [x-gap, x+gap].map(cx=>`${e_(cx,y,r*.8,r,'#1E2A4A')}${c_(cx+r*.3,y-r*.4,r*.32,'#fff')}`).join('');
+}
+const cheeks_ = (y, gap=20, x=50) => e_(x-gap,y,5,3.2,'#FF8FB1')+e_(x+gap,y,5,3.2,'#FF8FB1');
+const smile_ = (y, w=7, x=50) => `<path d="M${x-w} ${y} q${w} ${w*.8} ${w*2} 0" fill="none" stroke="#1E2A4A" stroke-opacity="1" stroke-width="2.2" stroke-linecap="round"/>`;
+const spikes_ = (cx,cy,r1,r2,n,f) => p_(`M${Array.from({length:n*2},(_,i)=>{ const r=i%2?r2:r1, a=i*Math.PI/n-Math.PI/2; return `${(cx+r*Math.cos(a)).toFixed(1)} ${(cy+r*Math.sin(a)).toFixed(1)}`; }).join(' L')}Z`, f);
+const FRIEND_ART = {
+  count: ()=> spikes_(50,54,45,33,16,'#7A4A22') + c_(50,58,29,'#F3D9B1') + c_(31,36,6,'#F3D9B1') + c_(69,36,6,'#F3D9B1')
+    + eyes_(54,10) + cheeks_(64,18) + e_(50,63,4.5,3.5,'#1E2A4A') + smile_(69,5),
+  pattern: ()=> [0,1,2,3,4,5,6].map(i=>{ const a=(-160+i*23.3)*Math.PI/180, x=50+40*Math.cos(a), y=62+40*Math.sin(a);
+      return e_(x,y,9,14,'#2EC4B6',(a*180/Math.PI)+90) + c_(x,y,5,'#1F5FBF') + c_(x,y,2.4,'#FFC93C'); }).join('')
+    + e_(50,70,17,21,'#3B6FE0') + c_(50,44,17,'#3B6FE0') + [42,50,58].map(x=>`<path d="M50 28 L${x} 14" stroke="#3B6FE0" stroke-opacity="1" stroke-width="2"/>${c_(x,13,3,'#2EC4B6')}`).join('')
+    + eyes_(43,7,4) + p_('M46 51 L54 51 L50 58Z','#FF9F1C') + cheeks_(50,12),
+  more: ()=> e_(20,50,18,24,'#9AA9BC') + e_(20,50,11,16,'#F7C6D9') + e_(80,50,18,24,'#9AA9BC') + e_(80,50,11,16,'#F7C6D9')
+    + c_(50,48,28,'#AEBCCD') + p_('M44 60 Q44 80 36 88 Q42 92 48 86 Q56 76 56 60Z','#AEBCCD') + eyes_(44,11) + cheeks_(56,19),
+  letters: ()=> p_('M28 30 L34 12 L42 26Z M72 30 L66 12 L58 26Z','#8B5A2B') + e_(50,56,32,38,'#A9713D') + e_(50,68,18,20,'#E8C9A0')
+    + c_(38,44,12,'#fff') + c_(62,44,12,'#fff') + c_(38,44,6,'#1E2A4A') + c_(62,44,6,'#1E2A4A') + c_(40,42,2,'#fff') + c_(64,42,2,'#fff')
+    + p_('M46 52 L54 52 L50 60Z','#FF9F1C') + [62,70,78].map(y=>`<path d="M42 ${y} q4 3 8 0 q4 3 8 0" fill="none" stroke="#C9A06B" stroke-width="1.6"/>`).join(''),
+  add: ()=> p_('M56 82 C96 84 102 34 78 18 C74 30 92 46 80 60 C74 66 62 66 56 70Z','#E0702B') + c_(44,52,26,'#F08A3A')
+    + p_('M24 34 L27 14 L38 28Z M64 34 L61 14 L50 28Z','#F08A3A') + e_(44,62,14,11,'#FBE3C4') + eyes_(48,9,4.5,44) + e_(44,59,3.5,2.6,'#1E2A4A') + cheeks_(60,16,44),
+  rhyme: ()=> e_(50,58,30,28,'#8B5A2B') + e_(50,66,20,18,'#FF6B3D') + p_('M78 50 L94 44 L82 60Z','#6B4320') + eyes_(48,10,4.5)
+    + p_('M45 56 L55 56 L50 63Z','#FFC93C') + `<path d="M42 86 v8 M58 86 v8" stroke="#FF9F1C" stroke-width="3"/>`,
+  memory: ()=> c_(24,32,17,'#B7BCC6') + c_(24,32,10,'#FFC4D6') + c_(76,32,17,'#B7BCC6') + c_(76,32,10,'#FFC4D6') + c_(50,56,28,'#C9CED8')
+    + eyes_(52,10) + c_(50,64,4,'#FF8FB1') + cheeks_(64,19) + `<path d="M40 66 L22 62 M40 69 L22 72 M60 66 L78 62 M60 69 L78 72" stroke="#6B7280" stroke-width="1.2"/>`,
+  numline: ()=> e_(38,22,8,22,'#F2F2F2',-8) + e_(38,22,4,15,'#FFC4D6',-8) + e_(62,22,8,22,'#F2F2F2',8) + e_(62,22,4,15,'#FFC4D6',8)
+    + c_(50,60,27,'#F2F2F2') + eyes_(55,10) + e_(50,65,3.5,2.6,'#FF8FB1') + `<rect x="47" y="70" width="6" height="6" rx="1" fill="#fff" stroke="#1E2A4A" stroke-opacity=".3"/>` + cheeks_(66,18),
+  puzzle: ()=> e_(16,62,14,26,'#6B4320',-20) + e_(84,62,14,26,'#6B4320',20) + e_(50,66,24,26,'#6B4320') + c_(50,40,24,'#FFFFFF')
+    + p_('M43 44 Q56 40 60 50 Q59 56 54 52 Q50 56 44 52Z','#FFC93C') + eyes_(36,9,4),
+  clock: ()=> c_(50,60,28,'#FFD93D') + c_(50,36,18,'#FFD93D') + p_('M48 20 q2 -8 6 -4 q-4 1 -2 6Z','#FFD93D') + eyes_(34,7,4)
+    + e_(50,45,10,4.5,'#FF9F1C') + e_(70,62,10,14,'#F2C12E',30) + cheeks_(42,12),
+  words: ()=> c_(22,74,12,'#7CC95A') + c_(38,72,13,'#8CD66A') + c_(58,56,22,'#9BE078') + `<path d="M50 36 l-6 -12 M66 36 l6 -12" stroke="#5FA33F" stroke-opacity="1" stroke-width="2.5"/>`
+    + c_(44,24,3.5,'#FF5A4E') + c_(72,24,3.5,'#FF5A4E') + c_(50,54,8,'#fff') + c_(66,54,8,'#fff')
+    + `<g fill="none" stroke="#1E2A4A" stroke-width="2"><circle cx="50" cy="54" r="8"/><circle cx="66" cy="54" r="8"/><path d="M58 54 h0"/></g>`
+    + c_(50,54,3,'#1E2A4A') + c_(66,54,3,'#1E2A4A') + smile_(66,5,58),
+  trace: ()=> p_('M10 84 Q12 70 30 70 L80 70 Q92 70 92 84Z','#C9E265') + c_(56,50,24,'#FF9EB5')
+    + `<path d="M56 50 a3.5 3.5 0 1 1 3.5 3.5 a7 7 0 1 1 -7 -7 a10.5 10.5 0 1 1 10.5 10.5 a14 14 0 1 1 -14 -14" fill="none" stroke="#D1527A" stroke-opacity="1" stroke-width="2.4"/>`
+    + `<path d="M22 72 L16 50 M30 72 L30 50" stroke="#A8C94A" stroke-width="3"/>` + c_(16,48,5,'#fff') + c_(30,48,5,'#fff') + c_(17,48,2.5,'#1E2A4A') + c_(31,48,2.5,'#1E2A4A')
+    + smile_(78,4,22),
+  shapes: ()=> c_(28,30,11,'#8B5A2B') + c_(28,30,6,'#C9A06B') + c_(72,30,11,'#8B5A2B') + c_(72,30,6,'#C9A06B') + c_(50,56,30,'#9B6533')
+    + e_(50,66,15,12,'#D9B183') + eyes_(50,11) + e_(50,61,5,3.6,'#1E2A4A') + smile_(68,4) + cheeks_(62,21),
+  sort: ()=> c_(30,34,7,'#6B4320') + c_(70,34,7,'#6B4320') + c_(50,56,30,'#8B5A2B') + e_(50,66,20,15,'#F1DDB8') + eyes_(50,11)
+    + e_(50,61,5,3.6,'#1E2A4A') + smile_(69,4) + `<path d="M38 64 L20 60 M38 67 L20 70 M62 64 L80 60 M62 67 L80 70" stroke="#6B4320" stroke-width="1.2"/>`,
+  feelings: ()=> c_(22,38,16,'#8E98A6') + c_(22,38,9,'#F2F4F7') + c_(78,38,16,'#8E98A6') + c_(78,38,9,'#F2F4F7') + c_(50,56,28,'#A3ADBA')
+    + eyes_(50,12,4.5) + e_(50,62,7,9,'#2B2F36') + smile_(74,4) + cheeks_(66,20),
+  listen: ()=> p_('M38 50 Q20 30 4 40 Q12 48 8 58 Q20 52 24 64 Q30 54 38 60Z M62 50 Q80 30 96 40 Q88 48 92 58 Q80 52 76 64 Q70 54 62 60Z','#5B3E96')
+    + p_('M36 38 L32 16 L46 30Z M64 38 L68 16 L54 30Z','#7B58C2') + c_(50,52,20,'#7B58C2') + eyes_(48,8,4.5) + p_('M45 60 l2 4 l2 -4 M51 60 l2 4 l2 -4','#fff') + cheeks_(56,14),
+  nature: ()=> c_(34,30,12,'#5DBB4A') + c_(66,30,12,'#5DBB4A') + e_(50,58,34,26,'#6FCF5A') + c_(34,30,7,'#fff') + c_(66,30,7,'#fff')
+    + c_(34,31,3.6,'#1E2A4A') + c_(66,31,3.6,'#1E2A4A') + smile_(60,14) + cheeks_(56,26),
+  music: ()=> c_(18,46,12,'#8B5A2B') + c_(18,46,7,'#F3C9A0') + c_(82,46,12,'#8B5A2B') + c_(82,46,7,'#F3C9A0') + c_(50,50,30,'#8B5A2B')
+    + p_('M50 40 C36 28 26 44 30 56 C34 72 66 72 70 56 C74 44 64 28 50 40Z','#F3C9A0') + eyes_(48,8,4.5) + e_(50,58,3,2,'#6B4320') + smile_(64,6),
+  create: ()=> `<path d="M66 66 Q86 70 86 56 a10 10 0 1 0 -12 8" fill="none" stroke="#3DBE6B" stroke-opacity="1" stroke-width="7" stroke-linecap="round"/>`
+    + `<path d="M30 76 l-4 10 M52 78 l4 10" stroke="#3DBE6B" stroke-opacity="1" stroke-width="5" stroke-linecap="round"/>`
+    + e_(44,60,30,20,'#56C96B') + p_('M20 44 Q40 24 64 40','none','stroke="#2E9E4B" stroke-opacity="1" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"')
+    + [30,46,60].map((x,i)=>c_(x,62,4,['#FF7AB6','#FFC93C','#3BA8F5'][i])).join('') + c_(26,52,10,'#fff') + c_(27,52,5,'#1E2A4A') + c_(29,50,1.6,'#fff')
+    + smile_(62,4,16)
+};
+FRIEND_ART.findState = FRIEND_ART.puzzle;                  // Eli the eagle hosts both map games
+// Friends already drawn elsewhere: Pip the ghost and Zippy the spider (her dress-up colors)
+function friendArt(k, cls=''){
+  const f = FRIENDS[k]; if(!f) return '';
+  const body = k==='takeaway' ? pipSVG() : k==='zippy' ? zippySVG() : null;
+  if(body) return body.replace('<svg ', `<svg role="img" aria-label="${f.name}" class="fart ${cls}" `).replace(/ aria-hidden="true"/, '');
+  const draw = FRIEND_ART[k];
+  return draw ? `<svg viewBox="0 0 100 100" class="fart ${cls}" role="img" aria-label="${f.name}"><g ${ART_LINE}>${draw()}</g></svg>` : f.em;
+}
+const friendPrompt = (k, text) => ({em: friendArt(k), text});
 
 /* ---------- The child's garden: one flower per solo game ---------- */
 // Stages only go up (never decay). `strict` games (easiest to coast on) need one more first-try
@@ -2224,11 +2305,11 @@ function showVariety(k, next){
   suggested[k] = true;
   const picks = needsHelp(k).slice(0,2);
   const stage = $('#stage'); stage.innerHTML=''; setPrompt('Thank you!');
-  const card = el('div','coopcard', `<div class="bigicon">${FRIENDS[k].em}💚</div>
+  const card = el('div','coopcard', `<div class="bigicon"><span class="bigart">${friendArt(k)}</span>💚</div>
     <p class="coopgoal"><b>${FRIENDS[k].name} says thank you!</b><br>These friends need help too:</p>`);
   const row = el('div','nextfriends');
   picks.forEach(p=>{ const t = MENU.flat().find(m=>m[0]===p);
-    const b = el('button',`tile ${t[3]}`, `<span class="em">${FRIENDS[p].em}</span><span class="nm">${FRIENDS[p].name.split(' ')[0]}</span>`);
+    const b = el('button',`tile ${t[3]}`, `<span class="em tart">${friendArt(p)}</span><span class="nm">${FRIENDS[p].name.split(' ')[0]}</span>`);
     b.onclick = ()=>startGame(p); row.appendChild(b); });
   card.appendChild(row);
   const keep = el('button','holdbtn',`Keep helping ${FRIENDS[k].name.split(' ')[0]}`); keep.onclick = ()=>next();
@@ -2313,7 +2394,7 @@ function showRest(k, next){
   restOffered = true; document.body.classList.add('dusk');
   const f = FRIENDS[k], first = f.name.split(' ')[0];
   const stage = $('#stage'); stage.innerHTML=''; setPrompt('The garden is sleepy.');
-  const card = el('div','coopcard', `<div class="bigicon">${f.em}🌅</div>
+  const card = el('div','coopcard', `<div class="bigicon"><span class="bigart">${friendArt(k)}</span>🌅</div>
     <p class="coopgoal"><b>So much helping today, ${kidName()}!</b><br>The garden is getting sleepy.</p>`);
   const bye = el('button','bigbtn','Bye-bye, garden 👋'); bye.onclick = ()=>goHome();
   const stay = el('button','holdbtn',`Finish with ${first}`); stay.onclick = ()=>next();
@@ -2633,7 +2714,7 @@ function progressHTML(){
   if(!list.length && !html) html += `<p>No games played yet.</p>`;
   list.forEach(([k,g])=>{
     const td = g.days[today()];
-    html += `<h3>${FRIENDS[k].em} ${GAME_NAMES[k]}</h3>
+    html += `<h3><span class="tinyart">${friendArt(k)}</span> ${GAME_NAMES[k]}</h3>
       <p>🌱 ${FLOWERS[k].name}: ${STAGE_NAME[g.stage||0]} · ${g.asked} questions · <b>${pct(g.firstTry,g.asked)}%</b> first try · 🏆 best streak <b>${g.best}</b>${levelText(k)}</p>`;
     if(td) html += `<p class="rlabel">Today: ${td.asked} questions, ${pct(td.firstTry,td.asked)}% first try</p>`;
     html += `<div class="week" aria-label="First-try percent, last 7 days">${lastDays(7).map(d=>{ const x=g.days[d];
@@ -3425,11 +3506,11 @@ const musicGame = {
 
 /* ---------- Game: Coco's art corner (free drawing; nothing is right or wrong) ---------- */
 // Not scored. Finishing a picture grows the zinnia (at most one stage a day, like every flower).
-const ART_COLORS = ['#FF5A4E','#FF8A3D','#FFC93C','#3DBE6B','#3BA8F5','#7E4FF0','#FF7AB6','#8B5A2B','#1E2A4A'];
+const ART_COLORS = [['#FF5A4E','red'],['#FF8A3D','orange'],['#FFC93C','yellow'],['#3DBE6B','green'],['#3BA8F5','blue'],['#7E4FF0','purple'],['#FF7AB6','pink'],['#8B5A2B','brown'],['#1E2A4A','black']];
 const ART_STAMPS = ['🌸','⭐','❤️','🦋','☀️'];
 const ART_IDEAS = ['a big sun','your family','a silly monster','a rainbow','your favorite food','a house','a flower garden','a rainy day'];
 const artGame = {
-  color:ART_COLORS[0], tool:'brush', drew:false, idea:'',
+  color:ART_COLORS[0][0], tool:'brush', drew:false, idea:'',
   hear(){ say(this.idea ? `Draw ${this.idea}!` : 'Draw anything you like!'); },
   round(){
     locked=false; qkey = null; this.drew = false; this.idea = '';
@@ -3441,7 +3522,7 @@ const artGame = {
     const ctx = cv.getContext('2d');
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0,0,cv.width,cv.height); ctx.lineCap = ctx.lineJoin = 'round';
     const tools = el('div','arttools');
-    ART_COLORS.forEach(c=>{ const b = el('button','swatch'); b.style.background = c; b.setAttribute('aria-label','Color');
+    ART_COLORS.forEach(([c, name])=>{ const b = el('button','swatch'); b.style.background = c; b.setAttribute('aria-label', name);
       b.onclick = ()=>{ this.color = c; this.tool = 'brush'; mark(b); }; tools.appendChild(b); });
     ART_STAMPS.forEach(s=>{ const b = el('button','swatch stamp', s); b.setAttribute('aria-label',`Stamp ${s}`);
       b.onclick = ()=>{ this.tool = s; mark(b); }; tools.appendChild(b); });
@@ -3530,18 +3611,20 @@ const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="4
   <path d="M32 39 V21" stroke="#3DBE6B" stroke-width="4" stroke-linecap="round"/><path d="M32 25 q-15 -2 -17 -14 q15 0 17 12z" fill="#3DBE6B"/><path d="M32 23 q13 -4 17 -14 q-14 1 -17 11z" fill="#5FD98A"/></svg>`;
 // [game, tile emoji, name, color class]
 const MENU = [
-  ['Numbers & shapes', [['count','🐞','Count the critters','t1'],['more','🐘','Which is more?','t3'],['add','➕','Add \'em up','t5'],['takeaway','➖','Take away','t6'],
-    ['numline','📏🐰','Where does it go?','t9'],['shapes','🐻🔺','Theo\'s picnic','t18'],['clock','🦆🕗','Dottie\'s day','t15']]],
-  ['Letters & reading', [['letters','🔤','Letter sounds','t4'],['rhyme','🎩🐱','Rhyme time','t7'],['words','📖🐛','Word match','t16'],['trace','🐌✏️','Shelly\'s trails','t17']]],
-  ['Thinking', [['pattern','🦚','What comes next?','t2'],['memory','🃏','Memory match','t8'],['sort','🦦','Ollie\'s river','t19'],['zippy','ZIPPY','Zippy\'s rescue','t13'],
-    ['findState','🔍🗺️','Find the state','t11'],['puzzle','🗺️🧩','State puzzle','t10']]],
-  ['Feelings, music & more', [['feelings','🐨😊','Kip\'s feelings','t20'],['listen','🦇👂','Bea\'s listening','t21'],['nature','🐸🌳','Fern\'s nature walk','t22'],
-    ['music','🐒🥁','Momo\'s music','t23'],['create','🦎🎨','Coco\'s art','t24']]],
+  ['Numbers & shapes', [['count','🐞','Count the critters','t1'],['more','⚖️','Which is more?','t3'],['add','➕','Add \'em up','t5'],['takeaway','➖','Take away','t6'],
+    ['numline','📏','Where does it go?','t9'],['shapes','🔺','Theo\'s picnic','t18'],['clock','🕗','Dottie\'s day','t15']]],
+  ['Letters & reading', [['letters','🔤','Letter sounds','t4'],['rhyme','🎩','Rhyme time','t7'],['words','📖','Word match','t16'],['trace','✏️','Shelly\'s trails','t17']]],
+  ['Thinking', [['pattern','🔁','What comes next?','t2'],['memory','🃏','Memory match','t8'],['sort','🛶','Ollie\'s river','t19'],['zippy','ZIPPY','Zippy\'s rescue','t13'],
+    ['findState','🔍','Find the state','t11'],['puzzle','🧩','State puzzle','t10']]],
+  ['Feelings, music & more', [['feelings','😊','Kip\'s feelings','t20'],['listen','👂','Bea\'s listening','t21'],['nature','🌳','Fern\'s nature walk','t22'],
+    ['music','🥁','Momo\'s music','t23'],['create','🎨','Coco\'s art','t24']]],
   ['Play together', [['coop','👨‍👧🗺️','Map Team','t12'],['web','🕸️🐞','Web Team','t14']]]
 ].map(([title, tiles])=>tiles.map(t=>[...t, title]));
+// A tile shows the game's friend with a small picture of what the game is about
+const tileArt = (k, em) => em==='ZIPPY' ? zippySVG() : FRIENDS[k] ? `<span class="tart">${friendArt(k)}</span><span class="ttopic">${em}</span>` : em;
 function renderMenu(){
   $('#menu').innerHTML = MENU.map(tiles=>`<div class="homesec"><h2>${tiles[0][4]}</h2><div class="grid">${tiles.map(([k,em,nm,cls])=>
-    `<button class="tile ${cls}" data-game="${k}" data-label="${nm}"><span class="em${em==='ZIPPY'?' zt':''}">${em==='ZIPPY'?zippySVG():em}</span><span class="nm">${nm}</span></button>`).join('')}</div></div>`).join('');
+    `<button class="tile ${cls}" data-game="${k}" data-label="${nm}"><span class="em${em==='ZIPPY'?' zt':''}">${tileArt(k, em)}</span><span class="nm">${nm}</span></button>`).join('')}</div></div>`).join('');
   document.querySelectorAll('#menu .tile').forEach(t=>t.onclick=()=>startGame(t.dataset.game));
 }
 

@@ -80,6 +80,28 @@ button:focus-visible{outline:5px solid var(--grape);outline-offset:4px}
 .t17{background:var(--teal);border-color:var(--teal-d)}
 .t18{background:var(--indigo);border-color:var(--indigo-d);color:#fff}
 .t19{background:var(--orange);border-color:var(--orange-d)}
+.t20{background:var(--pink);border-color:var(--pink-d)}
+.t21{background:var(--indigo);border-color:var(--indigo-d);color:#fff}
+.t22{background:var(--grass);border-color:var(--grass-d)}
+.t23{background:var(--orange);border-color:var(--orange-d)}
+.t24{background:var(--sun);border-color:var(--sun-d)}
+/* New games: feelings scene, music pads, art corner */
+.choice small{display:block;font-size:15px;font-weight:800;margin-top:4px}
+.choice:has(small){flex-direction:column}
+.feelscene{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card);border-radius:24px;padding:10px 22px}
+.feelscene .bigemoji{display:inline-block}
+.feelscene p{margin:0;font-size:20px;font-weight:800}
+.pads{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.pad{width:min(22vw,110px);height:min(22vw,110px);border-radius:28px;background:var(--card);font-size:clamp(40px,11vw,60px);border-bottom:8px solid rgba(0,0,0,.15)}
+.pad.lit{animation:padlit .4s}
+@keyframes padlit{40%{transform:scale(1.12);box-shadow:0 0 0 8px var(--sun)}}
+.arttools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:480px}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);font-size:24px;background:var(--card)}
+.swatch.on{outline:4px solid var(--ink);outline-offset:1px}
+.artcanvas{border-radius:20px;touch-action:none;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.artfoot{display:flex;gap:8px}
+.artframe{padding:14px;border-radius:24px;background:#C9A06B;box-shadow:inset 0 0 0 6px #8B5A2B}
+.artframe canvas{display:block;border-radius:8px}
 .tile .needs{position:absolute;top:-8px;right:-6px;background:var(--card);color:var(--ink);border-radius:999px;padding:0 8px;font-size:14px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.2);animation:nudge 2s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateY(-3px)}}
 .weblines{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
@@ -143,6 +165,20 @@ button:focus-visible{outline:5px solid var(--grape);outline-offset:4px}
 .tracesvg .guides polyline{fill:none;stroke:#B9C6D8;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.1 8}
 .tracesvg .guides.hint polyline{stroke:#FFC93C;stroke-width:9}
 .tracesvg.sparse .guides polyline{stroke-dasharray:.1 12;stroke-width:4.5}
+.tracesvg.faint .guides{opacity:.5}
+.tracesvg.ghost .guides{opacity:0}
+.tracesvg .guides.hint{opacity:1}
+.tracebox{position:relative}
+.tracemodel{position:absolute;top:8px;left:8px;width:22%;height:22%;border-radius:12px;background:var(--sky);pointer-events:none}
+.tracemodel polyline{fill:none;stroke:var(--soft);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.dotsvg .dotline{fill:none;stroke:#2EC4B6;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dotsvg.done .dotline{fill:rgba(255,201,60,.35);stroke:#3DBE6B}
+.dotsvg .dot circle{fill:var(--card);stroke:var(--soft);stroke-width:1.5}
+.dotsvg .dot text{font-size:6.5px;font-weight:800;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dotsvg .dot.next circle{stroke:#3DBE6B;stroke-width:2.5}
+.dotsvg .dot.on circle{fill:#3DBE6B;stroke:#3DBE6B}
+.dotsvg .dot.on text{fill:#fff}
+.dotsvg .dotpic{font-size:26px;text-anchor:middle;dominant-baseline:central;animation:pop .6s}
 .tracebox,.tracesvg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain}
 html,body{overscroll-behavior:none}
 .wordcard.shapeword{font-size:min(14vw,64px,9dvh);padding:2px 22px;letter-spacing:2px}
@@ -520,7 +556,7 @@ const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.
 const systemReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let reduceMotion = systemReduce;                 // also on when a grown-up picks "Less motion"
 
-const VERSION = '2.6.0';
+const VERSION = '2.7.0';
 // The child's name is a setting, so the file itself carries no name.
 const DEFAULT_NAME = 'Sprout';
 const cleanName = s => String(s||'').replace(/[^\p{L} '-]/gu,'').trim().slice(0,16);
@@ -2051,7 +2087,12 @@ const FRIENDS = {
   words:    {em:'🐛', name:'Wiggles the bookworm',story:"Wiggles' name tags!",    scene:['📖','🏷️','🖼️']},
   trace:    {em:'🐌', name:'Shelly the snail',    story:"Shelly's shiny trail!",  scene:['✨','⭐','❤️']},
   shapes:   {em:'🐻', name:'Theo the bear',       story:"Theo's shape picnic!",   scene:['🧺','🔺','🍉']},
-  sort:     {em:'🦦', name:'Ollie the otter',     story:'Tidy the river!',        scene:['🌊','🛶','🪵']}
+  sort:     {em:'🦦', name:'Ollie the otter',     story:'Tidy the river!',        scene:['🌊','🛶','🪵']},
+  feelings: {em:'🐨', name:'Kip the koala',       story:"Kip's big feelings!",    scene:['😊','😢','😲']},
+  listen:   {em:'🦇', name:'Bea the bat',         story:"Bea's listening ears!",  scene:['👂','🔔','🎶']},
+  nature:   {em:'🐸', name:'Fern the frog',       story:"Fern's nature walk!",    scene:['🌳','🐛','🌸']},
+  music:    {em:'🐒', name:'Momo the monkey',     story:"Momo's jungle band!",    scene:['🥁','🎵','🪇']},
+  create:   {em:'🦎', name:'Coco the chameleon',  story:"Coco's art corner!",     scene:['🖍️','🎨','🌈']}
 };
 const friendPrompt = (k, text) => ({em: FRIENDS[k].em, text});
 
@@ -2075,9 +2116,15 @@ const FLOWERS = {
   words:    {name:'sweet pea',       petal:'#C77DFF', center:'#7A3FC9', n:5,  rx:9,   ry:10},
   trace:    {name:'buttercup',       petal:'#FFE14D', center:'#E0A800', n:5,  rx:9,   ry:10, strict:true},
   shapes:   {name:'iris',            petal:'#5B7CFA', center:'#FFC93C', n:6,  rx:6,   ry:13},
-  sort:     {name:'hibiscus',        petal:'#FF4D6D', center:'#FFE14D', n:5,  rx:10,  ry:12}
+  sort:     {name:'hibiscus',        petal:'#FF4D6D', center:'#FFE14D', n:5,  rx:10,  ry:12},
+  feelings: {name:'pansy',           petal:'#9B5DE5', center:'#FFC93C', n:5,  rx:10,  ry:11},
+  listen:   {name:'bluebell',        petal:'#5B8DEF', center:'#1F5FBF', n:6,  rx:6,   ry:12},
+  nature:   {name:'daffodil',        petal:'#FFD23F', center:'#FF9F1C', n:6,  rx:7,   ry:12},
+  music:    {name:'morning glory',   petal:'#4CC9F0', center:'#FFFFFF', n:5,  rx:10,  ry:11},
+  create:   {name:'zinnia',          petal:'#F15BB5', center:'#FFC93C', n:10, rx:5,   ry:10, layered:true, perFinish:true}
 };
-const GARDEN_ORDER = ['count','add','takeaway','more','numline','shapes','clock','letters','rhyme','words','trace','pattern','memory','sort','zippy','findState','puzzle'];
+const GARDEN_ORDER = ['count','add','takeaway','more','numline','shapes','clock','letters','rhyme','words','trace','pattern','memory','sort','zippy','findState','puzzle',
+  'feelings','listen','nature','music','create'];
 const STAGE_LINE = ['', 'sprouted', 'has a bud', 'bloomed', 'has a butterfly friend'];
 const STAGE_NAME = ['seed','sprout','bud','bloom','bloom + butterfly'];
 
@@ -2133,7 +2180,7 @@ function tryGrow(k, g){
   if(st>=4 || g.lastStageDay===today()) return 0;
   const hits = g.recent.filter(Boolean).length, extra = FLOWERS[k].strict ? 1 : 0;
   let ready;
-  if(k==='memory') ready = true;                             // each finished board grows the rose
+  if(k==='memory' || FLOWERS[k].perFinish) ready = true;      // each finished board or picture counts
   else if(st===0) ready = hits >= 3 + extra;
   else if(st===1) ready = g.recent.length>=10 && hits >= 7 + extra;
   else ready = g.recent.length>=10 && hits >= 8 + extra;     // mastery: 8 of last 10 on the first try
@@ -2511,14 +2558,18 @@ function saveSoon(){
 const GAME_NAMES = {count:'Count the critters', pattern:'What comes next?', more:'Which is more?', letters:'Letter sounds',
   add:"Add 'em up", takeaway:'Take away', rhyme:'Rhyme time', memory:'Memory match', numline:'Where does it go?',
   puzzle:'State puzzle', findState:'Find the state', zippy:"Zippy's rescue", clock:"Dottie's day", words:'Word match',
-  trace:"Shelly's trails", shapes:"Theo's picnic", sort:"Ollie's river", coop:'Map Team', web:'Web Team'};
+  trace:"Shelly's trails", shapes:"Theo's picnic", sort:"Ollie's river", coop:'Map Team', web:'Web Team',
+  feelings:"Kip's feelings", listen:"Bea's listening", nature:"Fern's nature walk", music:"Momo's music", create:"Coco's art"};
 // Skill areas loosely follow the Head Start Early Learning Outcomes Framework (informal, not certified)
 const SKILLS = [
   ['Math', [['Counting to 20','count'],['Comparing amounts','more'],['Adding within 10','add'],['Taking away within 10','takeaway'],
             ['Number line sense','numline'],['Shapes and position words','shapes'],['Telling time','clock']]],
-  ['Language & literacy', [['Letter sounds','letters'],['Rhyming','rhyme'],['Reading simple words','words'],['Pre-writing (tracing)','trace']]],
+  ['Language & literacy', [['Letter sounds','letters'],['Rhyming','rhyme'],['Reading simple words','words'],['Pre-writing (tracing)','trace'],
+            ['Listening and following directions','listen']]],
+  ['Feelings & friends', [['Naming feelings and what helps','feelings']]],
   ['Thinking', [['Patterns','pattern'],['Memory','memory'],['Sorting and order','sort'],['Planning steps (early coding)','zippy']]],
-  ['Our world', [['Finding US states','findState'],['US map puzzles','puzzle']]],
+  ['Our world', [['Finding US states','findState'],['US map puzzles','puzzle'],['Nature and living things','nature']]],
+  ['Creative arts', [['Music: high, low, fast, slow, tunes','music'],['Drawing','create']]],
   ['Playing together', [['Taking turns and teamwork','team']]]
 ];
 const LEVELS = ['Not started','Starting','Practicing','Getting it','Mastered'];
@@ -2882,14 +2933,27 @@ function resample(pts, step=2.5){
   }
   return out;
 }
+// Dot-to-dot pictures, mixed into tracing from the third level: tap 1, 2, 3... to draw the picture
+const DOT_PICS = [
+  ['a kite', '🪁', [[50,12],[80,45],[50,88],[20,45]]],
+  ['a house', '🏠', [[22,86],[22,46],[50,16],[78,46],[78,86]]],
+  ['a boat', '⛵', [[14,62],[86,62],[72,84],[28,84],[50,62],[50,14],[78,54]]],
+  ['a fish', '🐟', [[12,50],[36,28],[62,38],[86,22],[86,78],[62,62],[36,72]]],
+  ['a heart', '❤️', [[50,88],[20,58],[14,34],[28,18],[50,30],[72,18],[86,34],[80,58]]],
+  ['a star', '⭐', Array.from({length:10},(_,i)=>{ const r = i%2 ? 15 : 38, a = (90+i*36)*Math.PI/180; return [50+r*Math.cos(a), 54-r*Math.sin(a)]; })]
+];
 const traceGame = {
-  level:0, upAfter:3, item:null, last:null,
-  tol:[14,12.5,11,9.8,8.4],                       // how far off the dots she can wander, per level
+  level:0, upAfter:3, item:null, last:null, rounds:0,
+  tol:[12,10.5,9.3,8.3,7.4],                      // how far off the dots she can wander, per level
+  dotMax:[0,0,5,8,10],                            // dot-to-dot pictures from the third level, up to this many dots
   levels:TRACES,
-  hear(){ say(`Start on green. Follow the dots!`); },
-  short(){ return `${this.item[0]}.`; },
+  hear(){ say(this.dots ? 'Tap the dots: 1, 2, 3!' : `Start on green. Follow the dots!`); },
+  short(){ return this.dots ? `Find ${this.next+1}.` : `${this.item[0]}.`; },
   round(){
-    locked=false;
+    locked=false; this.rounds++;
+    // Every third picture is a dot-to-dot once dotMax allows (number order + aiming), so tracing isn't one easy trick
+    if(this.dotMax[this.level] && this.rounds%3===0) return this.dotRound();
+    this.dots = null;
     let it; do{ it = pick(TRACES[this.level]); } while(it===this.last && TRACES[this.level].length>1);
     this.item = this.last = it;
     this.strokes = it[1].map(s=>resample(s)); this.si = 0; this.pi = 0; this.drawing = false;
@@ -2899,9 +2963,11 @@ const traceGame = {
     const size = Math.max(220, Math.min(stage.clientWidth-28, stage.clientHeight-30, 380));
     const box = el('div','tracebox'); box.style.width = box.style.height = size+'px';
     const poly = s => `<polyline points="${s.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`;
-    box.innerHTML = `<svg viewBox="0 0 100 100" class="tracesvg${this.level>=3?' sparse':''}">
+    // Guides fade as she levels up (faint at 3, sparse at 4); at the top level she writes from a small model
+    const look = ['','',' faint',' faint sparse',' ghost'][this.level];
+    box.innerHTML = `<svg viewBox="0 0 100 100" class="tracesvg${look}">
       <g class="guides">${this.strokes.map(poly).join('')}</g><g class="trails">${this.strokes.map(()=>'<polyline points=""/>').join('')}</g>
-      <g class="marks"></g><text class="shelly">🐌</text></svg>`;
+      <g class="marks"></g><text class="shelly">🐌</text></svg>${this.level===4 ? `<svg viewBox="0 0 100 100" class="tracemodel" aria-hidden="true">${this.strokes.map(poly).join('')}</svg>` : ''}`;
     stage.appendChild(box);
     this.svg = box.querySelector('svg'); this.trails = box.querySelectorAll('.trails polyline'); this.snail = box.querySelector('.shelly');
     // Keep the page (and the Claude app around it) from scrolling while she draws
@@ -2942,8 +3008,44 @@ const traceGame = {
     this.drawing = false; this.pi = 0;
     this.trails[this.si].setAttribute('points','');
     tryAgainSay(this.svg.parentNode, `Oops! Start again on green.`);
-    if(misses>=3) this.svg.querySelector('.guides').classList.add('hint');
+    if(misses>=2) this.svg.querySelector('.guides').classList.add('hint');   // show the path again
     this.marks();
+  },
+  dotRound(){
+    const max = this.dotMax[this.level];
+    let pic; do{ pic = pick(DOT_PICS.filter(p=>p[2].length<=max)); } while(pic===this.last && DOT_PICS.length>1);
+    this.item = this.last = pic; this.dots = pic[2]; this.next = 0;
+    qkey = `Dot-to-dot ${pic[0]}`;
+    const stage=$('#stage'); stage.innerHTML='';
+    setPrompt(friendPrompt('trace', 'Connect the dots!'));
+    const size = Math.max(220, Math.min(stage.clientWidth-28, stage.clientHeight-30, 380));
+    const box = el('div','tracebox'); box.style.width = box.style.height = size+'px';
+    box.innerHTML = `<svg viewBox="0 0 100 100" class="tracesvg dotsvg"><polyline class="dotline" points=""/>
+      ${this.dots.map(([x,y],i)=>`<g class="dot" data-i="${i}"><circle cx="${x}" cy="${y}" r="6"/><text x="${x}" y="${y}">${i+1}</text></g>`).join('')}</svg>`;
+    stage.appendChild(box);
+    this.svg = box.querySelector('svg');
+    box.addEventListener('touchmove', e=>e.preventDefault(), {passive:false});
+    this.svg.addEventListener('pointerdown', e=>this.tapDot(e));
+    this.mark(); this.hear();
+  },
+  mark(){ this.svg.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('next', i===this.next)); },
+  tapDot(e){
+    if(locked) return;
+    e.preventDefault();
+    const p = this.pt(e);
+    let best = -1, bd = 11;                             // nearest dot within reach, so small fingers don't have to be exact
+    this.dots.forEach(([x,y],i)=>{ const d = Math.hypot(p[0]-x, p[1]-y); if(d<bd){ bd = d; best = i; } });
+    if(best<0) return;
+    if(best!==this.next){ const g = this.svg.querySelectorAll('.dot')[best]; miss(); uhoh(); sayIf(`Find ${this.next+1}.`); shakeBtn(g); return; }
+    sayNow(String(this.next+1));
+    this.svg.querySelectorAll('.dot')[best].classList.add('on');
+    this.next++;
+    const pts = this.dots.slice(0, this.next).concat(this.next===this.dots.length ? [this.dots[0]] : []);
+    this.svg.querySelector('.dotline').setAttribute('points', pts.map(q=>q.join(',')).join(' '));
+    if(this.next < this.dots.length) return this.mark();
+    this.svg.classList.add('done');
+    this.svg.insertAdjacentHTML('beforeend', `<text class="dotpic" x="50" y="54">${this.item[1]}</text>`);
+    win(`It's ${this.item[0]}!`, ()=>this.round());
   },
   strokeDone(){
     this.drawing = false; pip(4 + this.si);
@@ -3126,6 +3228,255 @@ const sortGame = {
 };
 Object.assign(games, { clock: clockGame, words: wordsGame, trace: traceGame, shapes: shapesGame, sort: sortGame });
 
+/* ---------- Game: Kip's feelings (naming feelings, what helps) ---------- */
+const FEELINGS = {happy:'😊', sad:'😢', angry:'😠', scared:'😨', surprised:'😲', sleepy:'😴'};
+// [what happened (shown + spoken), the scene, the feeling]. Every line is 7 words or fewer with the question.
+const FEEL_STORIES = [
+  ['Kip got a present!','🎁','happy'], ['Kip dropped his ice cream.','🍦','sad'], ['Someone took his toy.','🧸','angry'],
+  ['A big storm came.','⛈️','scared'], ['Balloons popped out!','🎈','surprised'], ['It is very late.','🌙','sleepy'],
+  ['Kip is at the beach!','🏖️','happy'], ['His friend went home.','👋','sad'], ['A loud dog barked.','🐕','scared'],
+  ['His tower fell down.','🧱','angry'], ['Grandma came to visit!','👵','happy'], ['A frog jumped out!','🐸','surprised']
+];
+// What helps a feeling: one kind choice, two that don't help
+const FEEL_HELPS = [
+  ['sad', ['🤗','a hug'], [['🙈','hide it'],['😠','yell']]], ['angry', ['🌬️','big breaths'], [['🥊','hit'],['🗣️','shout']]],
+  ['scared', ['🫶','hold a hand'], [['🏃','run off'],['🙊','stay quiet']]], ['sleepy', ['🛏️','go to bed'], [['📺','more TV'],['🍭','candy']]]
+];
+const feelingsGame = {
+  level:0, s:null, last:null, mode:'face',
+  levels:[{modes:['face'],n:3},{modes:['story'],n:3},{modes:['story','help'],n:4}],
+  hear(){
+    if(this.mode==='face') say(`Who feels ${this.s}?`);
+    else if(this.mode==='story'){ say(this.s[0]); say('How does Kip feel?'); }
+    else say(`Kip feels ${this.s[0]}. What helps?`);
+  },
+  short(){ return this.mode==='face' ? `${this.s}.` : null; },
+  round(){
+    locked=false;
+    const L = this.levels[this.level]; this.mode = pick(L.modes);
+    const stage=$('#stage'); stage.innerHTML='';
+    if(this.mode==='face'){
+      let f; do{ f = pick(Object.keys(FEELINGS)); } while(f===this.last); this.s = this.last = f;
+      qkey = `Face: ${f}`;
+      setPrompt(friendPrompt('feelings', `Who feels ${f}?`));
+      const items = shuffle([f, ...shuffle(Object.keys(FEELINGS).filter(x=>x!==f)).slice(0, L.n-1)]);
+      stage.appendChild(choiceRow(items, x=>`<span class="bigemoji" role="img" aria-label="${x}">${FEELINGS[x]}</span>`, items.indexOf(f),
+        ()=>win(`Yes, that's ${f}!`, ()=>this.round())));
+    } else if(this.mode==='story'){
+      let s; do{ s = pick(FEEL_STORIES); } while(s===this.last); this.s = this.last = s;
+      qkey = `Feeling: ${s[0]}`;
+      setPrompt(friendPrompt('feelings', 'How does Kip feel?'));
+      stage.appendChild(el('div','feelscene', `<span class="bigemoji">🐨</span><span class="bigemoji">${s[1]}</span><p>${s[0]}</p>`));
+      const items = shuffle([s[2], ...shuffle(Object.keys(FEELINGS).filter(x=>x!==s[2])).slice(0, L.n-1)]);
+      stage.appendChild(choiceRow(items, x=>`<span class="bigemoji" role="img" aria-label="${x}">${FEELINGS[x]}</span>`, items.indexOf(s[2]),
+        ()=>win(`Yes! Kip feels ${s[2]}.`, ()=>this.round())));
+    } else {
+      let h; do{ h = pick(FEEL_HELPS); } while(h===this.last); this.s = this.last = h;
+      qkey = `Helps when ${h[0]}`;
+      setPrompt(friendPrompt('feelings', `Kip feels ${h[0]}. What helps?`));
+      stage.appendChild(el('div','feelscene', `<span class="bigemoji">🐨</span><span class="bigemoji">${FEELINGS[h[0]]}</span>`));
+      const items = shuffle([h[1], ...h[2]]);
+      stage.appendChild(choiceRow(items, x=>`<span class="bigemoji">${x[0]}</span><small>${x[1]}</small>`, items.indexOf(h[1]),
+        ()=>win('Yes! That helps Kip.', ()=>this.round())));
+    }
+    this.hear();
+  }
+};
+
+/* ---------- Game: Bea's listening ears (following spoken directions) ---------- */
+// The words are only spoken, never shown, so this is listening practice, not reading.
+const LISTEN_THINGS = [['cow','🐄'],['cat','🐱'],['dog','🐶'],['duck','🦆'],['pig','🐷'],['apple','🍎'],['ball','⚽'],['car','🚗'],['hat','🎩'],['cake','🎂'],['fish','🐟'],['shoe','👟']];
+const LISTEN_COLORS = [['red','❤️','🔴'],['blue','💙','🔵'],['green','💚','🟢'],['yellow','💛','🟡'],['purple','💜','🟣']];
+const listenGame = {
+  level:0, want:[], got:0, items:[],
+  levels:[{mode:'one',n:3},{mode:'one',n:4},{mode:'color',n:4},{mode:'two',n:4}],
+  hear(){ say(this.line); },
+  round(){
+    locked=false; this.got = 0;
+    const L = this.levels[this.level], stage=$('#stage'); stage.innerHTML='';
+    setPrompt(friendPrompt('listen', '👂 Listen!'));
+    if(L.mode==='color'){
+      // Same shapes in different colors, and the same color in different shapes: she has to hear both words
+      const [c, other, third] = shuffle(LISTEN_COLORS), shape = pick([1,2]), alt = 3-shape;
+      const thing = (col, s) => ({em:col[s], name:`${col[0]} ${s===1?'heart':'circle'}`});
+      const target = thing(c, shape), pool = [target, thing(c, alt), thing(other, shape), thing(third, shape)];
+      this.items = shuffle(pool.slice(0, L.n)); this.want = [target];
+      this.line = `Tap the ${target.name}.`;
+    } else {
+      const picks = shuffle(LISTEN_THINGS).slice(0, L.n).map(([name,em])=>({name, em}));
+      this.items = picks; this.want = L.mode==='two' ? picks.slice(0,2) : [picks[0]];
+      this.items = shuffle(this.items);
+      this.line = L.mode==='two' ? `Tap the ${this.want[0].name}, then the ${this.want[1].name}.` : `Tap the ${this.want[0].name}.`;
+    }
+    qkey = this.line.replace('Tap the ','').replace('.','');
+    const row = el('div','choices');
+    this.items.forEach(it=>{
+      const b = el('button','choice', `<span class="bigemoji">${it.em}</span>`); b.setAttribute('aria-label', it.name);
+      b.onclick = ()=>{
+        if(locked || b.classList.contains('right')) return;
+        if(it===this.want[this.got]){
+          b.classList.add('right');
+          if(++this.got===this.want.length) win(pick(['Great listening!','You heard it!','Good ears!']), ()=>this.round());
+          else pip(2);
+        } else tryAgainSay(b, this.line);
+      };
+      row.appendChild(b);
+    });
+    stage.appendChild(row);
+    this.hear();
+  }
+};
+
+/* ---------- Game: Fern's nature walk (living things, seasons, habitats, life cycles) ---------- */
+// [level, question (spoken, 7 words or fewer), answer, wrong answers]; each choice is [emoji, name]
+const NATURE_QS = [
+  [0,'Where does a fish live?',['🌊','water'],[['🌳','tree'],['🏜️','desert']]],
+  [0,'Where does a bird sleep?',['🪺','nest'],[['🌊','water'],['🚗','car']]],
+  [0,'It is snowy. What do we wear?',['🧤','mittens'],[['🩳','shorts'],['🩴','flip-flops']]],
+  [0,'It is raining. What do we need?',['☂️','umbrella'],[['🕶️','sunglasses'],['🪁','kite']]],
+  [0,'What do bees make?',['🍯','honey'],[['🥛','milk'],['🍞','bread']]],
+  [1,'What grows from a seed?',['🌻','flower'],[['🪨','rock'],['⚽','ball']]],
+  [1,'Who hatches from an egg?',['🐥','chick'],[['🐶','puppy'],['🐱','kitten']]],
+  [1,'Which one is alive?',['🌳','tree'],[['🪨','rock'],['🚗','car']]],
+  [1,'What do plants need?',['💧','water'],[['🍬','candy'],['🧸','toys']]],
+  [1,'Which animal lives in the ocean?',['🐳','whale'],[['🐄','cow'],['🐿️','squirrel']]],
+  [2,'A caterpillar becomes a...',['🦋','butterfly'],[['🐝','bee'],['🐞','ladybug']]],
+  [2,'A tadpole becomes a...',['🐸','frog'],[['🐟','fish'],['🐢','turtle']]],
+  [2,'Which season has falling leaves?',['🍂','fall'],[['☀️','summer'],['🌸','spring']]],
+  [2,'When do flowers bloom?',['🌸','spring'],[['❄️','winter'],['🍂','fall']]],
+  [2,'Which one is not alive?',['🧸','teddy'],[['🐛','bug'],['🌱','sprout']]],
+  [2,'What comes out at night?',['🌙','moon'],[['🌈','rainbow'],['☀️','sun']]]
+];
+const natureGame = {
+  level:0, q:null, last:null,
+  levels:[0,1,2],
+  hear(){ say(this.q[1]); },
+  round(){
+    locked=false;
+    const pool = NATURE_QS.filter(q=>q[0]<=this.level && (this.level===0 || q[0]>=this.level-1));
+    let q; do{ q = pick(pool); } while(q===this.last && pool.length>1); this.q = this.last = q;
+    qkey = q[1];
+    const stage=$('#stage'); stage.innerHTML='';
+    setPrompt(friendPrompt('nature', q[1]));
+    const items = shuffle([q[2], ...q[3]]);
+    stage.appendChild(choiceRow(items, x=>`<span class="bigemoji">${x[0]}</span><small>${x[1]}</small>`, items.indexOf(q[2]),
+      ()=>win(`Yes, ${q[2][1]}!`, ()=>this.round())));
+    this.hear();
+  }
+};
+
+/* ---------- Game: Momo's music (high/low, fast/slow, copy a tune) ---------- */
+// Notes play even with sound effects off, since the sounds are the game. Voice still follows the setting.
+function note(freq, dur=0.35, when=0){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+when;
+    o.type='sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+0.05);
+  }catch(e){ /* no audio on this device */ }
+}
+const PADS = [['🔴',262,'red'],['🟡',330,'yellow'],['🟢',392,'green'],['🔵',523,'blue']];
+const musicGame = {
+  level:0, mode:'pitch', ans:null, tune:[], got:0, playing:false,
+  levels:[{modes:['pitch']},{modes:['pitch','speed']},{modes:['tune'],len:2,pads:3},{modes:['tune','speed'],len:3,pads:4}],
+  hear(){ this.play(); },
+  play(){
+    if(this.mode==='pitch') note(this.ans==='high' ? 880 : 165, 0.6);
+    else if(this.mode==='speed') for(let i=0;i<(this.ans==='fast'?8:4);i++) note(392, 0.12, i*(this.ans==='fast'?0.22:0.55));
+    else { this.playing = true; this.tune.forEach((p,i)=>{ note(PADS[p][1], 0.4, i*0.6);
+      setTimeout(()=>this.flash(p), i*600); }); setTimeout(()=>{ this.playing = false; }, this.tune.length*600); }
+  },
+  flash(p){ const b = $('#stage').querySelectorAll('.pad')[p]; if(!b) return; b.classList.remove('lit'); void b.offsetWidth; b.classList.add('lit'); },
+  round(){
+    locked=false;
+    const L = this.levels[this.level], stage=$('#stage'); stage.innerHTML=''; this.mode = pick(L.modes);
+    if(this.mode==='tune') return this.tuneRound(L);
+    const opts = this.mode==='pitch' ? [['high','🐭','high, like a mouse'],['low','🐘','low, like an elephant']] : [['fast','🐇','fast, like a bunny'],['slow','🐢','slow, like a turtle']];
+    this.ans = pick(opts)[0]; qkey = `${this.mode==='pitch'?'High or low':'Fast or slow'}: ${this.ans}`;
+    setPrompt(friendPrompt('music', this.mode==='pitch' ? 'High or low?' : 'Fast or slow?'));
+    const again = el('button','rbtn','🔁 Play again'); again.onclick = ()=>this.play();
+    stage.appendChild(again);
+    stage.appendChild(choiceRow(opts, x=>`<span class="bigemoji">${x[1]}</span><small>${x[0]}</small>`, opts.findIndex(o=>o[0]===this.ans),
+      ()=>win(`Yes, ${opts.find(o=>o[0]===this.ans)[2]}!`, ()=>this.round())));
+    say(this.mode==='pitch' ? 'Listen. High or low?' : 'Listen. Fast or slow?').then(()=>this.play());
+  },
+  tuneRound(L){
+    this.tune = Array.from({length:L.len},()=>rand(0,L.pads-1)); this.got = 0;
+    qkey = `Copy ${L.len} notes`;
+    setPrompt(friendPrompt('music', 'Copy my song!'));
+    const stage=$('#stage'), row = el('div','pads');
+    PADS.slice(0,L.pads).forEach(([em,f,name],i)=>{
+      const b = el('button','pad', em); b.setAttribute('aria-label', name);
+      b.onclick = ()=>{
+        if(locked || this.playing) return;
+        note(f, 0.35); this.flash(i);
+        if(i!==this.tune[this.got]){ miss(); uhoh(); this.got = 0; shakeBtn(b); setTimeout(()=>this.play(), 700); return; }
+        if(++this.got===this.tune.length) win('You copied my song!', ()=>this.round());
+      };
+      row.appendChild(b);
+    });
+    const again = el('button','rbtn','🔁 Play again'); again.onclick = ()=>{ this.got = 0; this.play(); };
+    stage.append(again, row);
+    say('Listen, then copy my song!').then(()=>this.play());
+  }
+};
+
+/* ---------- Game: Coco's art corner (free drawing; nothing is right or wrong) ---------- */
+// Not scored. Finishing a picture grows the zinnia (at most one stage a day, like every flower).
+const ART_COLORS = ['#FF5A4E','#FF8A3D','#FFC93C','#3DBE6B','#3BA8F5','#7E4FF0','#FF7AB6','#8B5A2B','#1E2A4A'];
+const ART_STAMPS = ['🌸','⭐','❤️','🦋','☀️'];
+const ART_IDEAS = ['a big sun','your family','a silly monster','a rainbow','your favorite food','a house','a flower garden','a rainy day'];
+const artGame = {
+  color:ART_COLORS[0], tool:'brush', drew:false, idea:'',
+  hear(){ say(this.idea ? `Draw ${this.idea}!` : 'Draw anything you like!'); },
+  round(){
+    locked=false; qkey = null; this.drew = false; this.idea = '';
+    const stage=$('#stage'); stage.innerHTML='';
+    setPrompt(friendPrompt('create', 'Draw anything you like!'));
+    const size = Math.max(220, Math.min(stage.clientWidth-28, stage.clientHeight-130, 420));
+    const cv = el('canvas','artcanvas'); cv.width = cv.height = size*2; cv.style.width = cv.style.height = size+'px';
+    cv.setAttribute('role','img'); cv.setAttribute('aria-label','Drawing space');
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0,0,cv.width,cv.height); ctx.lineCap = ctx.lineJoin = 'round';
+    const tools = el('div','arttools');
+    ART_COLORS.forEach(c=>{ const b = el('button','swatch'); b.style.background = c; b.setAttribute('aria-label','Color');
+      b.onclick = ()=>{ this.color = c; this.tool = 'brush'; mark(b); }; tools.appendChild(b); });
+    ART_STAMPS.forEach(s=>{ const b = el('button','swatch stamp', s); b.setAttribute('aria-label',`Stamp ${s}`);
+      b.onclick = ()=>{ this.tool = s; mark(b); }; tools.appendChild(b); });
+    const mark = b => tools.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('on', x===b));
+    mark(tools.firstChild);
+    const foot = el('div','artfoot');
+    const idea = el('button','rbtn','💡 Idea'); idea.onclick = ()=>{ this.idea = pick(ART_IDEAS); setPrompt(friendPrompt('create', `Draw ${this.idea}!`)); this.hear(); };
+    const clear = el('button','rbtn','🧽 Clear'); clear.onclick = ()=>{ ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,cv.width,cv.height); this.drew = false; };
+    const done = el('button','rbtn','✅ Done'); done.onclick = ()=>{ if(!this.drew){ sayNow('Draw something first!'); return; } this.finish(cv); };
+    foot.append(idea, clear, done);
+    stage.append(tools, cv, foot);
+    let last = null;
+    const at = e=>{ const r = cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/(r.width||1), (e.clientY-r.top)*cv.height/(r.height||1)]; };
+    cv.addEventListener('touchmove', e=>e.preventDefault(), {passive:false});
+    cv.addEventListener('pointerdown', e=>{
+      e.preventDefault(); const p = at(e); this.drew = true;
+      if(this.tool!=='brush'){ ctx.font = `${cv.width/8}px serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(this.tool, p[0], p[1]); pip(3); return; }
+      last = p; ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(p[0], p[1], cv.width/70, 0, Math.PI*2); ctx.fill();
+    });
+    cv.addEventListener('pointermove', e=>{
+      if(!last) return; const p = at(e);
+      ctx.strokeStyle = this.color; ctx.lineWidth = cv.width/35; ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p;
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev, ()=>{ last = null; }));
+    this.hear();
+  },
+  finish(cv){
+    const stage=$('#stage'); stage.innerHTML='';
+    const frame = el('div','artframe'); frame.appendChild(cv); stage.appendChild(frame);
+    // Let the framed picture stay up a moment before a fresh page
+    win(pick(['Coco loves your picture!','What a great picture!','So colorful!']), ()=>{ const my = session; setTimeout(()=>{ if(session===my) this.round(); }, 1800); });
+  }
+};
+Object.assign(games, { feelings: feelingsGame, listen: listenGame, nature: natureGame, music: musicGame, create: artGame });
+
 /* ---------- Reliability: error log, backups, offline ---------- */
 // Errors are kept on this device (last 10) for the grown-ups page, so a problem can be reported.
 // During a game she sees one calm line, and the home button always works.
@@ -3184,6 +3535,8 @@ const MENU = [
   ['Letters & reading', [['letters','🔤','Letter sounds','t4'],['rhyme','🎩🐱','Rhyme time','t7'],['words','📖🐛','Word match','t16'],['trace','🐌✏️','Shelly\'s trails','t17']]],
   ['Thinking', [['pattern','🦚','What comes next?','t2'],['memory','🃏','Memory match','t8'],['sort','🦦','Ollie\'s river','t19'],['zippy','ZIPPY','Zippy\'s rescue','t13'],
     ['findState','🔍🗺️','Find the state','t11'],['puzzle','🗺️🧩','State puzzle','t10']]],
+  ['Feelings, music & more', [['feelings','🐨😊','Kip\'s feelings','t20'],['listen','🦇👂','Bea\'s listening','t21'],['nature','🐸🌳','Fern\'s nature walk','t22'],
+    ['music','🐒🥁','Momo\'s music','t23'],['create','🦎🎨','Coco\'s art','t24']]],
   ['Play together', [['coop','👨‍👧🗺️','Map Team','t12'],['web','🕸️🐞','Web Team','t14']]]
 ].map(([title, tiles])=>tiles.map(t=>[...t, title]));
 function renderMenu(){

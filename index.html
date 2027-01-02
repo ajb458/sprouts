@@ -215,7 +215,7 @@ html,body{overscroll-behavior:none}
 .seqslots .slot .bigemoji.small{font-size:12px}
 /* Report: brand, skills, settings */
 .sdots{display:flex;align-items:center;gap:3px;flex:none}
-.sdots i{width:10px;height:10px;border-radius:50%;background:var(--hole);display:inline-block}
+.sdots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
 .sdots i.on{background:var(--grass)}
 .sdots b{font-size:12px;font-weight:400;color:var(--soft);min-width:72px;text-align:right}
 .newrec{font-size:22px;font-weight:800;color:var(--tomato);margin:6px 0}
@@ -290,6 +290,8 @@ html,body{overscroll-behavior:none}
 .pdetail{padding:0 0 10px 30px;font-size:14px}
 .pdetail p{margin:2px 0}
 #reportBody .rbtns{margin-top:10px}
+.rrow .rbtn.small{border-bottom:0;background:var(--hole);color:var(--ink);min-height:36px;padding:4px 14px}
+#rTab>.about>p:first-child{margin-top:16px}
 @media (prefers-reduced-motion: reduce){#flower,#flower *{animation:none!important;transition:none!important}}
 .clue{width:120px;height:90px;background:var(--card);border-radius:20px;padding:10px;flex:none;border-bottom:6px solid rgba(0,0,0,.15)}
 .clue svg{width:100%;height:100%;display:block}
@@ -366,13 +368,22 @@ html,body{overscroll-behavior:none}
 .storybox .sfriend{font-size:110px;line-height:1.05;animation:storybob .9s ease-in-out infinite alternate}
 .storybox .sscene{display:flex;justify-content:center;gap:14px;min-height:56px}
 .storybox .sscene span{font-size:48px;opacity:0;animation:storypop .4s ease-out forwards}
-.storybox .scap{font-size:clamp(24px,6vw,32px);font-weight:800;margin-top:6px}
+.storybox .scap{font-size:clamp(24px,6vw,32px);font-weight:800;margin-top:6px;max-width:12em}
+.storycard{transition:background .5s}
+.storycard.need .scap{animation:capin .5s ease-out}
+.storycard.need .sscene span{animation:storysettle .8s ease-in-out forwards;animation-delay:0s!important;opacity:1}
+.storycard.leaving{background:transparent}
+.storycard.leaving .storybox{opacity:0;transform:scale(.94);transition:opacity .4s,transform .4s}
+.storyfly{position:fixed;z-index:16;pointer-events:none;transition:transform .65s cubic-bezier(.45,0,.25,1)}
+.storyfly svg{width:100%;height:100%;display:block}
 @keyframes storyin{from{transform:scale(.7);opacity:0}}
+@keyframes capin{from{opacity:0;transform:translateY(8px)}}
+@keyframes storysettle{to{transform:translateY(8px) scale(.9)}}
 @keyframes storybob{to{transform:translateY(-8px) rotate(4deg)}}
 @keyframes storypop{from{transform:scale(0) translateY(20px);opacity:0}to{transform:none;opacity:1}}
 .facttoast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:14;max-width:88vw;background:var(--card);border-radius:18px;padding:8px 16px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:17px;font-weight:700;text-align:center;pointer-events:none;animation:fade 2.6s ease-in-out forwards}
 @keyframes fade{0%,100%{opacity:0}12%,85%{opacity:1}}
-@media (prefers-reduced-motion: reduce){.talking #prompt .buddy,.storybox,.storybox .sfriend,.storybox .sscene span,.facttoast{animation:none}.storybox .sscene span{opacity:1}}
+@media (prefers-reduced-motion: reduce){.talking #prompt .buddy,.storybox,.storybox .sfriend,.storybox .sscene span,.storycard.need .scap,.facttoast{animation:none}.storybox .sscene span{opacity:1}.storyfly,.storycard,.storycard.leaving .storybox{transition:none}}
 #stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:6px 14px 10px;overflow-y:auto}
 
 .choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -460,7 +471,7 @@ const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.
 const systemReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let reduceMotion = systemReduce;                 // also on when a grown-up picks "Less motion"
 
-const VERSION = '2.9.0';
+const VERSION = '2.10.0';
 // The child's name is a setting, so the file itself carries no name.
 const DEFAULT_NAME = 'Sprout';
 const cleanName = s => String(s||'').replace(/[^\p{L} '-]/gu,'').trim().slice(0,16);
@@ -694,21 +705,42 @@ function startGame(name){
   }
   current.round();
 }
-// The friend's story, told in pictures once per visit: the friend, a few things from their world,
-// and a three-word caption (the only spoken part). Tap to skip.
+// The friend's story, told in pictures once per visit, in two beats and a hand-off:
+// what's happening ("Hattie's garden party!"), then what she'll do ("Count the party guests with Hattie!"),
+// then the friend glides up to the talking spot in the top bar and the first question starts there.
+// Tap skips to the hand-off.
+const STORY_MS = {beat:2600, exit:700};
 function showStory(k){
-  const f = FRIENDS[k];
+  const f = FRIENDS[k], my = session;
   const card = el('div','storycard', `<div class="storybox"><div class="sfriend">${friendArt(k)}</div>
     <div class="sscene">${f.scene.map((e,i)=>`<span style="animation-delay:${.3+i*.25}s">${e}</span>`).join('')}</div>
     <div class="scap">${f.story}</div></div>`);
-  card.setAttribute('role','button'); card.setAttribute('aria-label', f.story);
+  card.setAttribute('role','button'); card.setAttribute('aria-label', `${f.story} ${f.need||''}`);
   document.body.appendChild(card);
   say(f.story);
   return new Promise(res=>{
-    const done = ()=>{ clearTimeout(t); card.remove(); res(); };
-    const t = setTimeout(done, 2800);
-    card.onclick = done;
+    let step = 0, t, fly;
+    const next = ()=>{
+      clearTimeout(t); step++;
+      if(session!==my) step = 3;
+      if(step===1 && f.need){ card.querySelector('.scap').textContent = f.need; card.classList.add('need'); say(f.need); t = setTimeout(next, STORY_MS.beat); }
+      else if(step<=2){ step = 2; fly = handOff(card); t = setTimeout(next, STORY_MS.exit); }
+      else { card.remove(); if(fly) fly.remove(); res(); }
+    };
+    t = setTimeout(next, STORY_MS.beat);
+    card.onclick = ()=>{ if(step<2){ step = 1; next(); } };
   });
+}
+// Lift the friend out of the card and glide it to where it talks during the game
+function handOff(card){
+  const from = card.querySelector('.sfriend'), r = from.getBoundingClientRect(), to = $('#prompt').getBoundingClientRect();
+  const fly = el('div','storyfly', from.innerHTML);
+  Object.assign(fly.style, {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px'});
+  document.body.appendChild(fly);
+  from.style.visibility = 'hidden'; card.classList.add('leaving');
+  const dx = to.left + to.width/2 - (r.left + r.width/2), dy = to.top + to.height/2 - (r.top + r.height/2);
+  requestAnimationFrame(()=>{ fly.style.transform = `translate(${dx}px,${dy}px) scale(${(40/(r.width||130)).toFixed(2)})`; });
+  return fly;
 }
 // A fact for grown-ups to read aloud if they like (kept out of the voice track)
 function factToast(text){ const t = el('div','facttoast', text); document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
@@ -725,6 +757,7 @@ function wrapHear(g){
 }
 function goHome(){
   session++; current = null; stopTalking();
+  document.querySelectorAll('.storycard,.storyfly').forEach(n=>n.remove());
   $('#game').classList.add('hidden');
   const h = $('#home'); h.classList.remove('hidden','screen-in'); void h.offsetWidth; h.classList.add('screen-in');
   renderGarden();
@@ -1973,30 +2006,30 @@ webTeam.short = function(){ return this.phase==='look' ? `${whoName(this.player(
 
 /* ---------- Garden friends: one story per game ---------- */
 // Each solo game has a garden friend who needs the child's help. Helping (first-try answers) grows
-// that friend's flower in her garden. `intro` is spoken once per visit, before the first prompt.
+// that friend's flower in her garden. `story` and `need` play on the story card once per visit (7 words max).
 const FRIENDS = {
-  count:    {em:'🦔', name:'Hattie the hedgehog', story:"Hattie's garden party!", scene:['🎉','🧁','🎈']},
-  pattern:  {em:'🦚', name:'Penny the peacock',   story:"Penny's parade!",        scene:['🥁','🎺','🚩']},
-  more:     {em:'🐘', name:'Ellie the elephant',  story:'Ellie is hungry!',       scene:['🥜','🍎','🍌']},
-  letters:  {em:'🦉', name:'Hoot the owl',        story:"Hoot's mail time!",      scene:['✉️','📬','📦']},
-  add:      {em:'🐿️', name:'Nutty the squirrel',  story:"Nutty's nut basket!",    scene:['🧺','🌰','🍄']},
-  takeaway: {em:'👻', name:'Pip the ghost',       story:"Pip's magic trick!",     scene:['🎩','🪄','✨']},
-  rhyme:    {em:'🐦', name:'Robin',               story:"Robin's rhyme song!",    scene:['🎵','🌳','🎶']},
-  memory:   {em:'🐭', name:'Mo the mouse',        story:"Mo's hidden treasures!", scene:['🍃','💎','🍃']},
-  numline:  {em:'🐰', name:'Hop the bunny',       story:'Hop wants carrots!',     scene:['🥕','1️⃣','🥕']},
-  puzzle:   {em:'🦅', name:'Eli the eagle',       story:"Fix Eli's map!",         scene:['🌬️','🗺️','🍂']},
-  findState:{em:'🦅', name:'Eli the eagle',       story:'Fly with Eli!',          scene:['☁️','🗺️','☁️']},
+  count:    {em:'🦔', name:'Hattie the hedgehog', story:"Hattie's garden party!", scene:['🎉','🧁','🎈'], need:"Count the party guests with Hattie!"},
+  pattern:  {em:'🦚', name:'Penny the peacock',   story:"Penny's parade!",        scene:['🥁','🎺','🚩'], need:"What marches next in the parade?"},
+  more:     {em:'🐘', name:'Ellie the elephant',  story:'Ellie is hungry!',       scene:['🥜','🍎','🍌'], need:"Help Ellie pick the bigger snack!"},
+  letters:  {em:'🦉', name:'Hoot the owl',        story:"Hoot's mail time!",      scene:['✉️','📬','📦'], need:"Sort Hoot's mail by letter sound!"},
+  add:      {em:'🐿️', name:'Nutty the squirrel',  story:"Nutty's nut basket!",    scene:['🧺','🌰','🍄'], need:"Help Nutty add up the nuts!"},
+  takeaway: {em:'👻', name:'Pip the ghost',       story:"Pip's magic trick!",     scene:['🎩','🪄','✨'], need:"Pip makes things vanish. How many left?"},
+  rhyme:    {em:'🐦', name:'Robin',               story:"Robin's rhyme song!",    scene:['🎵','🌳','🎶'], need:"Find rhyming words for Robin's song!"},
+  memory:   {em:'🐭', name:'Mo the mouse',        story:"Mo's hidden treasures!", scene:['🍃','💎','🍃'], need:"Find Mo's matching treasures!"},
+  numline:  {em:'🐰', name:'Hop the bunny',       story:'Hop wants carrots!',     scene:['🥕','1️⃣','🥕'], need:"Help Hop hop to the numbers!"},
+  puzzle:   {em:'🦅', name:'Eli the eagle',       story:"Fix Eli's map!",         scene:['🌬️','🗺️','🍂'], need:"The wind blew the states away!"},
+  findState:{em:'🦅', name:'Eli the eagle',       story:'Fly with Eli!',          scene:['☁️','🗺️','☁️'], need:"Find the states Eli flies over!"},
   zippy:    {em:'🕷️', name:'Zippy'},
-  clock:    {em:'🦆', name:'Dottie the duckling', story:"Dottie's busy day!",     scene:['⏰','🥣','🛁']},
-  words:    {em:'🐛', name:'Wiggles the bookworm',story:"Wiggles' name tags!",    scene:['📖','🏷️','🖼️']},
-  trace:    {em:'🐌', name:'Shelly the snail',    story:"Shelly's shiny trail!",  scene:['✨','⭐','❤️']},
-  shapes:   {em:'🐻', name:'Theo the bear',       story:"Theo's shape picnic!",   scene:['🧺','🔺','🍉']},
-  sort:     {em:'🦦', name:'Ollie the otter',     story:'Tidy the river!',        scene:['🌊','🛶','🪵']},
-  feelings: {em:'🐨', name:'Kip the koala',       story:"Kip's big feelings!",    scene:['😊','😢','😲']},
-  listen:   {em:'🦇', name:'Bea the bat',         story:"Bea's listening ears!",  scene:['👂','🔔','🎶']},
-  nature:   {em:'🐸', name:'Fern the frog',       story:"Fern's nature walk!",    scene:['🌳','🐛','🌸']},
-  music:    {em:'🐒', name:'Momo the monkey',     story:"Momo's jungle band!",    scene:['🥁','🎵','🪇']},
-  create:   {em:'🦎', name:'Coco the chameleon',  story:"Coco's art corner!",     scene:['🖍️','🎨','🌈']}
+  clock:    {em:'🦆', name:'Dottie the duckling', story:"Dottie's busy day!",     scene:['⏰','🥣','🛁'], need:"Help Dottie keep track of time!"},
+  words:    {em:'🐛', name:'Wiggles the bookworm',story:"Wiggles' name tags!",    scene:['📖','🏷️','🖼️'], need:"Match Wiggles' name tags to pictures!"},
+  trace:    {em:'🐌', name:'Shelly the snail',    story:"Shelly's shiny trail!",  scene:['✨','⭐','❤️'], need:"Follow Shelly's trail with your finger!"},
+  shapes:   {em:'🐻', name:'Theo the bear',       story:"Theo's shape picnic!",   scene:['🧺','🔺','🍉'], need:"Find the shapes for Theo's picnic!"},
+  sort:     {em:'🦦', name:'Ollie the otter',     story:'Tidy the river!',        scene:['🌊','🛶','🪵'], need:"Help Ollie tidy up the river!"},
+  feelings: {em:'🐨', name:'Kip the koala',       story:"Kip's big feelings!",    scene:['😊','😢','😲'], need:"Help Kip name each feeling!"},
+  listen:   {em:'🦇', name:'Bea the bat',         story:"Bea's listening ears!",  scene:['👂','🔔','🎶'], need:"Listen closely and help Bea!"},
+  nature:   {em:'🐸', name:'Fern the frog',       story:"Fern's nature walk!",    scene:['🌳','🐛','🌸'], need:"What will Fern find outside?"},
+  music:    {em:'🐒', name:'Momo the monkey',     story:"Momo's jungle band!",    scene:['🥁','🎵','🪇'], need:"Play along with Momo's band!"},
+  create:   {em:'🦎', name:'Coco the chameleon',  story:"Coco's art corner!",     scene:['🖍️','🎨','🌈'], need:"Make a picture with Coco!"}
 };
 /* ---------- Garden friends: original drawn characters ---------- */
 // One picture-book style for every friend: round shapes, a soft outline, the same big eyes and blush.
@@ -2701,8 +2734,8 @@ function settingsHTML(){
       ${row('Each visit', sel('sTimer', settings.timer, mins([0,10,15,20,30,45])))}
       ${row('Each day', sel('sDaily', settings.daily, mins([0,15,20,30,45,60,90])))}
       ${row('Wind down after', sel('sWind', settings.windDown, [[0,'Off'],[3,'3 games'],[4,'4 games'],[5,'5 games']]))}
-      <div class="rrow"><span>Garden sleeps</span><span class="rval">${sel('sQuietFrom', settings.quietFrom ?? '', [['','Off'],...[17,18,19,20,21].map(h=>[h,hour(h)])])}
-        to ${sel('sQuietTo', settings.quietTo, [5,6,7,8,9].map(h=>[h,hour(h)]))}</span></div></div>
+      <div class="rrow"><span>Garden sleeps</span><span class="rval">${sel('sQuietFrom', settings.quietFrom ?? '', [['','Off'],...[17,18,19,20,21].map(h=>[h,hour(h)])]).replace('<select', '<select aria-label="Garden sleeps from"')}
+        to ${sel('sQuietTo', settings.quietTo, [5,6,7,8,9].map(h=>[h,hour(h)])).replace('<select', '<select aria-label="Garden wakes at"')}</span></div></div>
     <p class="rhint">Played today: ${used} minute${used===1?'':'s'}, not counting team games. At a limit, ${kidName()} finishes her round and the garden says goodbye. You can add time from there.</p>
     <h3>Grown-ups check</h3><div class="rgroup">
       <div class="rrow"><span>${settings.pin ? 'PIN' : 'Times-table question'}</span><button id="sPin" class="rbtn small">${settings.pin ? 'Remove PIN' : 'Set a PIN'}</button></div></div>

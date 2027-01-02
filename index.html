@@ -471,7 +471,7 @@ const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.
 const systemReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let reduceMotion = systemReduce;                 // also on when a grown-up picks "Less motion"
 
-const VERSION = '2.10.0';
+const VERSION = '2.10.1';
 // The child's name is a setting, so the file itself carries no name.
 const DEFAULT_NAME = 'Sprout';
 const cleanName = s => String(s||'').replace(/[^\p{L} '-]/gu,'').trim().slice(0,16);
@@ -2008,11 +2008,11 @@ webTeam.short = function(){ return this.phase==='look' ? `${whoName(this.player(
 // Each solo game has a garden friend who needs the child's help. Helping (first-try answers) grows
 // that friend's flower in her garden. `story` and `need` play on the story card once per visit (7 words max).
 const FRIENDS = {
-  count:    {em:'🦔', name:'Hattie the hedgehog', story:"Hattie's garden party!", scene:['🎉','🧁','🎈'], need:"Count the party guests with Hattie!"},
+  count:    {em:'🦔', name:'Hattie the hedgehog', story:"Hattie's garden party!", scene:['🎉','🧁','🎈'], need:"Count the critters at Hattie's party!"},
   pattern:  {em:'🦚', name:'Penny the peacock',   story:"Penny's parade!",        scene:['🥁','🎺','🚩'], need:"What marches next in the parade?"},
-  more:     {em:'🐘', name:'Ellie the elephant',  story:'Ellie is hungry!',       scene:['🥜','🍎','🍌'], need:"Help Ellie pick the bigger snack!"},
+  more:     {em:'🐘', name:'Ellie the elephant',  story:'Ellie is hungry!',       scene:['🥜','🍎','🍌'], need:"Help Ellie find which has more!"},
   letters:  {em:'🦉', name:'Hoot the owl',        story:"Hoot's mail time!",      scene:['✉️','📬','📦'], need:"Sort Hoot's mail by letter sound!"},
-  add:      {em:'🐿️', name:'Nutty the squirrel',  story:"Nutty's nut basket!",    scene:['🧺','🌰','🍄'], need:"Help Nutty add up the nuts!"},
+  add:      {em:'🐿️', name:'Nutty the squirrel',  story:"Nutty's nut basket!",    scene:['🧺','🌰','🍄'], need:"Help Nutty add things up!"},
   takeaway: {em:'👻', name:'Pip the ghost',       story:"Pip's magic trick!",     scene:['🎩','🪄','✨'], need:"Pip makes things vanish. How many left?"},
   rhyme:    {em:'🐦', name:'Robin',               story:"Robin's rhyme song!",    scene:['🎵','🌳','🎶'], need:"Find rhyming words for Robin's song!"},
   memory:   {em:'🐭', name:'Mo the mouse',        story:"Mo's hidden treasures!", scene:['🍃','💎','🍃'], need:"Find Mo's matching treasures!"},

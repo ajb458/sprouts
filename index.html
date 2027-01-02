@@ -20,7 +20,7 @@
   --grass:#3DBE6B; --grass-d:#23894A;
   --grape:#7E4FF0; --grape-d:#5E35C9;
   --ocean:#3BA8F5; --ocean-d:#1F78BF;
-  --pink:#FF7AB6; --pink-d:#D14C8B; --teal:#2EC4B6; --teal-d:#1E8F85; --orange:#FF8A3D; --orange-d:#C9621A; --indigo:#4263EB; --indigo-d:#2F4BC2; --land:#D6E2EA; --hole:#F3EEFF;
+  --pink:#FF7AB6; --pink-d:#D14C8B; --teal:#2EC4B6; --teal-d:#1E8F85; --orange:#FF8A3D; --orange-d:#C9621A; --indigo:#4263EB; --indigo-d:#2F4BC2; --land:#D6E2EA; --hole:#F3EEFF; --line:rgba(30,42,74,.13);
   --tile-ink:#1E2A4A;
   color-scheme: light;
 }
@@ -28,7 +28,7 @@
   :root{
     --sky:#14213D; --card:#22325A; --ink:#F3F6FF; --soft:#AAB6D6;
     color-scheme: dark;
-    --land:#3A4B78; --hole:#2C2550;
+    --land:#3A4B78; --hole:#2C2550; --line:rgba(243,246,255,.16);
   }
 }
 /* Wind-down: the sky warms toward sunset once the garden gets sleepy */
@@ -214,149 +214,10 @@ html,body{overscroll-behavior:none}
 .seqslots .slot .bigemoji{font-size:30px}
 .seqslots .slot .bigemoji.small{font-size:12px}
 /* Report: brand, skills, settings */
-.rbrand{display:flex;align-items:center;gap:10px}
-.rbrand .rlogo{width:48px;height:48px;flex:none}
-.skillsmap{margin-top:8px}
-.sdomain{margin:8px 0}
-.sdname{font-weight:800;font-size:16px;margin-bottom:2px}
-.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;padding:3px 0;border-bottom:1px solid var(--hole)}
 .sdots{display:flex;align-items:center;gap:3px;flex:none}
 .sdots i{width:10px;height:10px;border-radius:50%;background:var(--hole);display:inline-block}
 .sdots i.on{background:var(--grass)}
-.sdots b{font-size:12px;color:var(--soft);min-width:72px;text-align:right}
-.rsettings{margin-top:10px}
-.tgl{display:flex;align-items:center;gap:8px;font-size:15px;padding:4px 0}
-.tgl input{width:22px;height:22px;accent-color:var(--grass)}
-.tgl select,.rsettings select{font:inherit;font-size:15px;padding:4px 8px;border-radius:10px;border:2px solid var(--soft);background:var(--card);color:var(--ink)}
-.about p{font-size:14px;margin:6px 0}
-@media (prefers-reduced-motion: reduce){.splash,.screen-in{animation:none}}
-@media (max-height:560px){#stage{gap:10px}.duckrow .csvg,.duckrow .dsvg{width:46px;height:46px}.duckscene{font-size:32px}}
-.wordcard{background:var(--card);border-radius:28px;padding:4px 28px;font-size:min(20vw,104px,13dvh);font-weight:800;line-height:1.15;letter-spacing:4px;color:var(--ink);border-bottom:8px solid rgba(0,0,0,.15);flex:none}
-.wordcard span{display:inline-block;transition:transform .15s,color .15s}
-.wordcard span.lit{color:var(--tomato);transform:translateY(-8px) scale(1.15)}
-.soundout{flex:none;font-size:18px;font-weight:800}
-.choices.wordchoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,280px)}
-.choices.wordchoices.three{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,340px)}
-.choices.wordchoices .choice{font-size:clamp(44px,13vw,60px);min-height:0;aspect-ratio:1.25;padding:4px}
-.duckrow{display:flex;align-items:center;gap:6px;flex:none}
-.duckscene{font-size:42px;line-height:1}
-.clock{width:100%;height:100%;display:block}
-.clock .cnum{font-size:11px;font-weight:800;fill:#1E2A4A;text-anchor:middle;dominant-baseline:central;font-family:inherit}
-.clock .cnum.glow{fill:#FF5A4E;font-size:14px}
-.clock .hhand,.clock .mhand{transition:transform .35s cubic-bezier(.3,1.4,.5,1);transform-origin:50px 50px}
-.choices.clockchoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.choices.clockchoices.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.choices.clockchoices .choice{padding:6px;min-height:0;aspect-ratio:1}
-.bigclock{aspect-ratio:1;flex:none}
-.choices.numrow{flex-wrap:nowrap;gap:8px}
-.choices.numrow .choice{min-width:0;width:68px;min-height:72px;font-size:40px;padding:6px}
-.choices.numrow.wide .choice{width:auto;font-size:30px;padding:6px 12px}
-.gardenwrap{width:100%;max-width:620px;background:linear-gradient(var(--card),var(--card)) padding-box;border-radius:22px;padding:6px 6px 4px;border-bottom:6px solid rgba(0,0,0,.12)}
-.gardenlabel{font-size:15px;color:var(--soft);padding:0 8px}
-.garden{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 4px;scroll-snap-type:x proximity}
-.garden::-webkit-scrollbar{display:none}
-.plot{position:relative;flex:none;width:52px;height:76px;background:none;padding:0;scroll-snap-align:start}
-.plot .flsvg{width:100%;height:100%;display:block}
-.flsvg .bfly{animation:flutter 1.8s ease-in-out infinite;transform-origin:48px 14px}
-@keyframes flutter{50%{transform:translate(-3px,-3px) scaleX(.7)}}
-.fsparkle{position:absolute;left:50%;top:6px;font-size:22px;transform:translateX(-50%);animation:fspark .9s ease-out forwards;pointer-events:none}
-@keyframes fspark{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}40%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1.2)}}
-.growtoast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:16;background:var(--card);border-radius:26px;padding:14px 20px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 12px 36px rgba(0,0,0,.25);font-size:22px;font-weight:800;text-align:center;pointer-events:none;animation:toast 2.6s ease-in-out forwards}
-.growtoast .flsvg{width:110px;height:160px}
-@keyframes toast{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
-.coopcard .bigicon{font-size:64px;line-height:1}
-.bedgarden{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:6px 0}
-.bedplot{width:56px;height:82px}
-.bedplot .flsvg{width:100%;height:100%}
-.bedplot.grew{filter:drop-shadow(0 0 8px var(--sun))}
-.holdbtn{display:block;margin:14px auto 0;background:none;color:var(--soft);font-size:15px;padding:8px 14px;min-height:44px;border-radius:12px;border:2px dashed var(--soft)}
-.holdbtn.holding{background:var(--hole);transition:background 1.5s}
-.nextfriends{display:flex;gap:10px;justify-content:center;margin:10px 0 0}
-.nextfriends .tile{width:120px;min-height:96px}
-@media (prefers-reduced-motion: reduce){.growtoast,.flsvg .bfly,.tile .needs{animation:none}.growtoast{opacity:1}}
-.tile .zt{width:clamp(44px,12vw,62px);height:clamp(40px,11vw,58px);font-size:0;display:block}
-.tile .zt svg{width:100%;height:100%}
-.zgrid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,var(--cs));background:#7FB4D9;border-radius:18px;overflow:hidden;flex:none;border-bottom:7px solid rgba(0,0,0,.15)}
-.zcell{width:var(--cs);height:var(--cs);background:#C9785A;border:2px solid #A65F45;display:flex;align-items:center;justify-content:center;position:relative}
-.zcell:nth-child(odd){background:#C27052}
-.zcell.glow{background:#B8F5DC;box-shadow:inset 0 0 0 3px #7FE3BF}
-.zcell .chim{width:46%;height:62%;background:repeating-linear-gradient(0deg,#8E3B2F 0 7px,#6E2A21 7px 9px);border-radius:3px 3px 0 0;box-shadow:0 -5px 0 -1px #4A1C16;display:block}
-.kitty{font-size:calc(var(--cs)*.6);line-height:1}
-.kitty.saved{animation:pop .9s ease-out}
-.zippy{position:absolute;left:0;top:0;width:var(--cs);height:var(--cs);padding:6%;z-index:3;pointer-events:none}
-.zippy.swing{transition:transform .38s cubic-bezier(.3,1.4,.5,1)}
-.zippy .zsvg{width:100%;height:100%;display:block}
-.zippy.bonk .zsvg{animation:shake .45s}
-.pip{position:absolute;left:0;top:0;width:var(--cs);height:var(--cs);padding:10%;z-index:2;pointer-events:none;filter:drop-shadow(0 0 8px #7FE3BF);animation:float 1.6s ease-in-out infinite}
-.pip.hidden{display:none}
-.pip .psvg{width:100%;height:100%;display:block}
-@keyframes float{50%{margin-top:-6px}}
-.zplan{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:50px;width:100%;max-width:360px;background:var(--card);border-radius:16px;padding:6px 8px;flex:none}
-.zplan .chip{font-size:26px;line-height:1;padding:3px 4px;border-radius:10px;position:relative}
-.zplan .chip b{font-size:13px;position:absolute;right:-4px;bottom:-4px;background:var(--sun);color:#1E2A4A;border-radius:8px;padding:0 3px}
-.zplan .chip.on{background:var(--sun)}
-.zhint{color:var(--soft);font-size:16px}
-.zpad{display:flex;gap:7px;justify-content:center;flex-wrap:nowrap;flex:none}
-.zbtn{width:56px;height:56px;border-radius:18px;background:var(--card);font-size:32px;border-bottom:6px solid rgba(0,0,0,.15)}
-.zbtn.small{width:46px;font-size:21px;font-weight:800}
-.zbtn:active{transform:translateY(3px);border-bottom-width:3px}
-.bigbtn.zgo{margin-top:0;flex:none;padding:10px 30px}
-.webhero{display:flex;justify-content:center;gap:6px;height:74px}
-.webhero svg{height:100%;width:auto}
-.webbox{position:relative;width:min(88vw,330px);aspect-ratio:1;flex:none;background:var(--card);border-radius:50%;border-bottom:7px solid rgba(0,0,0,.15)}
-.websvg{position:absolute;inset:4%;width:92%;height:92%}
-.websvg circle,.websvg line{fill:none;stroke:#B9C6D8;stroke-width:.7}
-.bug{position:absolute;transform:translate(-50%,-50%);line-height:1;transition:opacity .35s,transform .35s}
-.bug.gone{opacity:0;transform:translate(-50%,-50%) scale(.4)}
-.bug.pop{animation:bugpop .3s}
-@keyframes bugpop{50%{transform:translate(-50%,-50%) scale(1.4)}}
-.webtimer{position:absolute;left:15%;right:15%;bottom:-16px;height:8px;background:var(--hole);border-radius:4px;overflow:hidden}
-.webtimer i{display:block;width:100%;height:100%;background:var(--grape)}
-.pip.flyer{width:70px;height:78px;top:35%;left:-90px;opacity:0;animation:none;transition:left .9s ease-in-out,opacity .25s}
-.pip.flyer.go{left:calc(100% + 20px);opacity:1;animation:pipfly .9s forwards}
-@keyframes pipfly{85%{opacity:1}100%{opacity:0}}
-.webunder{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;min-height:60px}
-.guessdisp{font-size:40px;font-weight:800;line-height:1;min-width:90px;text-align:center;background:var(--card);border-radius:14px;padding:4px 12px}
-.numpad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(94vw,380px)}
-.nkey{height:46px;border-radius:12px;background:var(--card);font-size:24px;font-weight:800;border-bottom:4px solid rgba(0,0,0,.15)}
-.nkey.ok{background:var(--grass);color:#fff}
-.countup{display:flex;gap:18px;font-size:20px}
-.foot.hidden{display:none}
-.coopcard{background:var(--card);border-radius:28px;padding:20px 18px;width:100%;max-width:520px;text-align:center;border-bottom:8px solid rgba(0,0,0,.15)}
-.coopteam{display:flex;align-items:center;justify-content:center;gap:10px;font-size:24px;font-weight:800}
-.coopteam .plus{color:var(--soft)}
-.badge,.turnbadge{border-radius:999px;padding:4px 14px;color:#fff;font-weight:800}
-.badge.dad,.turnbadge.dad{background:var(--ocean)}
-.badge.kid,.turnbadge.kid{background:var(--pink)}
-.coopgoal{font-size:19px;line-height:1.3;margin:14px 0 8px}
-.coopbest{font-size:18px;margin:6px 0}
-.cooprecent{font-size:15px;color:var(--soft);margin:4px 0 0}
-.bigbtn{margin-top:14px;background:var(--grass-d);color:#fff;border-radius:22px;padding:14px 22px;font-size:22px;font-weight:800;border-bottom:7px solid #196B39}
-.bigbtn:active{transform:translateY(4px);border-bottom-width:3px}
-.scorebar{width:100%;max-width:700px;background:var(--card);border-radius:18px;padding:8px 12px;flex:none;font-size:15px}
-.sbtop,.sbbot{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sbtop{font-size:16px;font-weight:800}
-.turnbadge{font-size:15px;padding:2px 12px}
-.goal{height:12px;border-radius:6px;background:var(--hole);margin:6px 0;overflow:hidden}
-.goal i{display:block;height:100%;background:var(--grass);border-radius:6px;transition:width .6s}
-.goal i.over{background:var(--tomato)}
-.mapwrap.coopmap{flex:none;height:auto}
-.mapwrap.coopmap .usmap{height:auto}
-.usmap .coast path{fill:none;stroke:var(--soft);stroke-width:3;vector-effect:non-scaling-stroke}
-.usmap .st.blank{fill:var(--land);stroke:var(--land);stroke-width:1.2;vector-effect:non-scaling-stroke}
-.usmap .st.answer{fill:var(--grass);stroke:#fff;stroke-width:1.5}
-.usmap .guess{opacity:.75;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}
-.usmap .missline{stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
-.cooptray{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;flex:none;min-height:120px}
-.piece.big{width:104px;height:104px}
-.piecename{font-size:26px;font-weight:800;line-height:1.1;text-align:left}
-.piecename small{display:block;font-size:15px;color:var(--soft);font-weight:600}
-.fly .ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border:3px dashed var(--ink);border-radius:50%}
-.turnresult{text-align:center}
-.turnresult .tr1{font-size:28px;font-weight:800}
-.turnresult .tr2{font-size:19px}
-.coopcard.end .endbig{font-size:84px;line-height:1}
-.endtotal{font-size:48px;font-weight:800;line-height:1.1}
+.sdots b{font-size:12px;font-weight:400;color:var(--soft);min-width:72px;text-align:right}
 .newrec{font-size:22px;font-weight:800;color:var(--tomato);margin:6px 0}
 .endsplit{display:flex;justify-content:center;gap:18px;font-size:18px;margin:8px 0}
 .namefield{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;color:var(--soft);margin:4px 0 2px}
@@ -388,13 +249,47 @@ html,body{overscroll-behavior:none}
 .rbtn{background:var(--card);color:var(--ink);border-radius:14px;padding:8px 16px;font-size:16px;border-bottom:4px solid rgba(0,0,0,.15);min-height:44px}
 .rbtn.small{font-size:15px;padding:6px 14px;color:var(--soft)}
 #report{position:fixed;inset:0;z-index:30;background:rgba(20,33,61,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-#reportBody{background:var(--card);color:var(--ink);border-radius:24px;padding:18px 20px;max-width:520px;width:100%;max-height:88dvh;overflow-y:auto;font-weight:600;line-height:1.35}
-#reportBody h2{margin:0 0 2px;font-size:26px}
-#reportBody .rsub{margin:0 0 12px;color:var(--soft);font-size:14px}
-#reportBody h3{margin:12px 0 2px;font-size:19px}
-#reportBody p{margin:2px 0}
-#reportBody .rlabel{color:var(--soft);font-size:15px;margin-top:4px}
-#reportBody ul{margin:2px 0 6px;padding-left:20px;font-size:15px}
+/* Grown-ups area: plain system type and grouped rows, like a phone's own settings */
+#reportBody{background:var(--card);color:var(--ink);border-radius:24px;padding:16px 18px;max-width:520px;width:100%;max-height:88dvh;overflow-y:auto;
+  font:400 16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#reportBody h2{margin:0;font:800 24px/1.1 'Baloo 2',system-ui,sans-serif}
+#reportBody h3{margin:18px 0 5px;font-size:13px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+#reportBody p{margin:6px 0}
+#reportBody .rsub,#reportBody .rhint{margin:5px 0 0;color:var(--soft);font-size:13px}
+#reportBody .rlabel{color:var(--soft);font-size:14px}
+.rhead{display:flex;align-items:center;gap:10px}
+.rhead .rlogo{width:40px;height:40px;flex:none}
+.rhead div{flex:1}
+.rhead .rsub{margin:0}
+.rtabs{display:flex;background:var(--hole);border-radius:12px;padding:3px;margin-top:14px}
+.rtabs button{flex:1;min-height:36px;border-radius:9px;font-size:15px;color:var(--soft)}
+.rtabs button[aria-selected=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.rlink{background:none;color:var(--ocean-d);font-size:16px;font-weight:600;min-height:44px;padding:0 4px}
+.rgroup{border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.rrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rrow:last-child,.prow:last-child{border-bottom:0}
+.rrow.kv{display:grid;grid-template-columns:7.5em 1fr;align-items:start;padding:10px 0;min-height:0}
+.rrow.kv>span:first-child{color:var(--soft)}
+.rval{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rval select,.rval input[type=text],#sName{font:inherit;font-size:15px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--hole);color:var(--ink);max-width:11em}
+#sName{width:9em;text-align:right}
+.rrow input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;margin:0;cursor:pointer;transition:background .2s}
+.rrow input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s}
+.rrow input[type=checkbox]:checked{background:var(--grass)}
+.rrow input[type=checkbox]:checked::after{transform:translateX(18px)}
+.rrow input[type=checkbox]:focus-visible{outline:3px solid var(--grape);outline-offset:2px}
+.prow{border-bottom:1px solid var(--line)}
+.prow summary,.prow.off{display:flex;align-items:center;gap:8px;min-height:46px;font-size:15px;list-style:none}
+.prow summary{cursor:pointer}
+.prow summary::-webkit-details-marker{display:none}
+.prow summary::after,.prow.off::after{content:'';width:12px;flex:none}
+.prow summary::after{content:'\203A';color:var(--soft);font-size:20px;text-align:center;transition:transform .2s}
+.prow[open] summary::after{transform:rotate(90deg)}
+.prow.off{color:var(--soft)}
+.prow .pname{flex:1}
+.pdetail{padding:0 0 10px 30px;font-size:14px}
+.pdetail p{margin:2px 0}
+#reportBody .rbtns{margin-top:10px}
 @media (prefers-reduced-motion: reduce){#flower,#flower *{animation:none!important;transition:none!important}}
 .clue{width:120px;height:90px;background:var(--card);border-radius:20px;padding:10px;flex:none;border-bottom:6px solid rgba(0,0,0,.15)}
 .clue svg{width:100%;height:100%;display:block}
@@ -565,7 +460,7 @@ const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.
 const systemReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let reduceMotion = systemReduce;                 // also on when a grown-up picks "Less motion"
 
-const VERSION = '2.8.0';
+const VERSION = '2.9.0';
 // The child's name is a setting, so the file itself carries no name.
 const DEFAULT_NAME = 'Sprout';
 const cleanName = s => String(s||'').replace(/[^\p{L} '-]/gu,'').trim().slice(0,16);
@@ -2646,11 +2541,11 @@ const SKILLS = [
   ['Math', [['Counting to 20','count'],['Comparing amounts','more'],['Adding within 10','add'],['Taking away within 10','takeaway'],
             ['Number line sense','numline'],['Shapes and position words','shapes'],['Telling time','clock']]],
   ['Language & literacy', [['Letter sounds','letters'],['Rhyming','rhyme'],['Reading simple words','words'],['Pre-writing (tracing)','trace'],
-            ['Listening and following directions','listen']]],
+            ['Listening and directions','listen']]],
   ['Feelings & friends', [['Naming feelings and what helps','feelings']]],
   ['Thinking', [['Patterns','pattern'],['Memory','memory'],['Sorting and order','sort'],['Planning steps (early coding)','zippy']]],
   ['Our world', [['Finding US states','findState'],['US map puzzles','puzzle'],['Nature and living things','nature']]],
-  ['Creative arts', [['Music: high, low, fast, slow, tunes','music'],['Drawing','create']]],
+  ['Creative arts', [['Music','music'],['Drawing','create']]],
   ['Playing together', [['Taking turns and teamwork','team']]]
 ];
 const LEVELS = ['Not started','Starting','Practicing','Getting it','Mastered'];
@@ -2668,8 +2563,33 @@ function tricky(g){
 }
 const levelText = k => { const L = levelsOf(games[k]); return L ? ` · level ${Math.min(gstat(k).lvl||0, L.length-1)+1} of ${L.length}` : ''; };
 function played(){ return Object.keys(FLOWERS).map(k=>[k,gstat(k)]).filter(([,g])=>g.asked>0); }
+// One week of play: days played, minutes, and first-try answers across all games
+function weekStats(days){
+  const inWeek = new Set(days), teams = [...coopData.history, ...webData.history];
+  let asked = 0, first = 0;
+  Object.values(stats).forEach(g=>Object.entries(g.days||{}).forEach(([d,x])=>{ if(inWeek.has(d)){ asked += x.asked; first += x.firstTry; } }));
+  const playedOn = d => (usage[d]?.ms||0) > 0 || teams.some(h=>h.date===d) || Object.values(stats).some(g=>g.days?.[d]);
+  return {days: days.filter(playedOn).length, mins: Math.round(days.reduce((m,d)=>m+(usage[d]?.ms||0), 0)/60000), asked, first};
+}
+const weekAsked = k => lastDays(7).reduce((n,d)=>n+(stats[k]?.days?.[d]?.asked||0), 0);
+// Strong = bloom or butterfly, working on = sprout or bud (most practiced this week first), not tried = seed
+function glance(){
+  const skills = SKILLS.flatMap(([,list])=>list).map(([n,k])=>({n, k, lv:skillLevel(k), acc:pct(gstat(k).firstTry, gstat(k).asked)}));
+  const [w, prev] = [lastDays(7), lastDays(14).slice(0,7)].map(weekStats);
+  const trend = prev.asked >= 10 ? ` (last week ${pct(prev.first,prev.asked)}%)` : '';
+  const week = !w.days ? 'No play yet this week.'
+    : `${w.days} day${w.days===1?'':'s'}${w.mins ? `, ${w.mins} minutes` : ''}.` + (w.asked ? ` ${pct(w.first,w.asked)}% right on the first try${trend}.` : '');
+  return {week,
+    strong:  skills.filter(s=>s.lv>=3).sort((a,b)=>b.lv-a.lv || b.acc-a.acc).map(s=>s.n),
+    working: skills.filter(s=>s.lv===1 || s.lv===2).sort((a,b)=>weekAsked(b.k)-weekAsked(a.k)).map(s=>s.n),
+    untried: skills.filter(s=>!s.lv).map(s=>s.n)};
+}
+const firstFew = list => list.length > 3 ? `${list.slice(0,3).join(', ')} and ${list.length-3} more` : list.join(', ');
 function summaryText(){
-  const lines = [`Bean Sprouts: ${kidName()}'s progress as of ${new Date().toLocaleDateString()}`];
+  const gl = glance();
+  const lines = [`Bean Sprouts: ${kidName()}'s progress as of ${new Date().toLocaleDateString()}`, '',
+    `This week: ${gl.week}`, `Strong at: ${gl.strong.join(', ') || 'nothing yet'}`, `Working on: ${gl.working.join(', ') || 'nothing yet'}`,
+    `Not tried yet: ${gl.untried.join(', ') || 'none'}`];
   played().forEach(([k,g])=>{
     lines.push('', `${GAME_NAMES[k]} (${FLOWERS[k].name}: ${STAGE_NAME[g.stage||0]}): ${g.asked} questions, ${pct(g.firstTry,g.asked)}% first try, best streak ${g.best}${levelText(k)}`);
     const week = lastDays(7).filter(d=>g.days[d]).map(d=>`${dayLabel(d)} ${pct(g.days[d].firstTry,g.days[d].asked)}% (${g.days[d].asked})`);
@@ -2682,13 +2602,13 @@ function summaryText(){
   SKILLS.forEach(([area, list])=>lines.push(`  ${area}: ${list.map(([n,k])=>`${n} (${LEVELS[skillLevel(k)]})`).join(', ')}`));
   return lines.join('\n');
 }
-const REPORT_TABS = {progress:'Progress', skills:'Skills', settings:'Settings', about:'About'};
+const REPORT_TABS = {progress:'Progress', settings:'Settings', about:'About'};
 function showReport(tab='progress'){
   const body = $('#reportBody');
-  body.innerHTML = `<div class="rbrand"><span class="rlogo">${LOGO}</span><div><h2>Grown-ups</h2><p class="rsub">${saveWhere()}</p></div></div>
-    <div class="rbtns">${Object.entries(REPORT_TABS).map(([k,v])=>`<button class="rbtn${k===tab?'':' small'}" data-tab="${k}">${v}</button>`).join('')}</div>
-    <div id="rTab">${({progress:progressHTML, skills:skillsHTML, settings:settingsHTML, about:aboutHTML})[tab]()}</div>
-    <div class="rbtns"><button id="rClose" class="rbtn">Close</button></div>`;
+  body.innerHTML = `<div class="rhead"><span class="rlogo">${LOGO}</span><div><h2>Grown-ups</h2><p class="rsub">${saveWhere()}</p></div>
+      <button id="rClose" class="rlink">Done</button></div>
+    <div class="rtabs" role="tablist">${Object.entries(REPORT_TABS).map(([k,v])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${v}</button>`).join('')}</div>
+    <div id="rTab" role="tabpanel">${({progress:progressHTML, settings:settingsHTML, about:aboutHTML})[tab]()}</div>`;
   $('#report').classList.remove('hidden');
   body.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showReport(b.dataset.tab));
   $('#rClose').onclick = ()=>{ $('#report').classList.add('hidden'); renderGarden(); };
@@ -2700,33 +2620,45 @@ function saveWhere(){
   if(!canSave && loaded) return "Saving is paused this visit (couldn't read saved data).";
   return {claude:'Saved automatically on your Claude account.', server:'Saved to your family server (shared between phones).', device:'Saved on this device.'}[storage.where()];
 }
+// Progress reads top-down: a plain summary, then each skill area with a level you can tap open,
+// then the save, move and reset tools.
 function progressHTML(){
-  const list = played();
-  let html = '';
-  if(coopData.history.length){
-    const h = coopData.history;
-    html += `<h3>👨👧 Map Team</h3><p>${h.length} games · ${h.filter(x=>x.win).length} wins · 🏆 record <b>${coopData.best.toLocaleString()} miles</b></p>`;
-  }
-  if(webData.history.length){
-    const h = webData.history;
-    html += `<h3>🕸️ Web Team</h3><p>${h.length} games · ${h.filter(x=>x.win).length} wins · 🏆 record <b>${webData.best} bugs off</b></p>`;
-  }
-  if(!list.length && !html) html += `<p>No games played yet.</p>`;
-  list.forEach(([k,g])=>{
-    const td = g.days[today()];
-    html += `<h3><span class="tinyart">${friendArt(k)}</span> ${GAME_NAMES[k]}</h3>
-      <p>🌱 ${FLOWERS[k].name}: ${STAGE_NAME[g.stage||0]} · ${g.asked} questions · <b>${pct(g.firstTry,g.asked)}%</b> first try · 🏆 best streak <b>${g.best}</b>${levelText(k)}</p>`;
-    if(td) html += `<p class="rlabel">Today: ${td.asked} questions, ${pct(td.firstTry,td.asked)}% first try</p>`;
-    html += `<div class="week" aria-label="First-try percent, last 7 days">${lastDays(7).map(d=>{ const x=g.days[d];
-      return `<div class="bar" title="${d}"><i style="height:${x?Math.max(4,Math.round(pct(x.firstTry,x.asked)*0.4)):0}px"></i><span>${dayLabel(d)[0]}</span></div>`; }).join('')}</div>`;
-    const t = tricky(g);
-    if(t.length) html += `<p class="rlabel">Trickiest:</p><ul>${t.map(([q,i])=>`<li>${q}, missed ${i.missed} of ${i.asked}</li>`).join('')}</ul>`;
-  });
-  return html + `<div class="rbtns"><button id="rCopy" class="rbtn">Copy summary</button><button id="rMove" class="rbtn">Move progress</button><button id="rReset" class="rbtn">Reset</button></div>
+  const gl = glance(), any = gl.strong.length || gl.working.length;
+  const kv = (label, list) => list.length ? `<div class="rrow kv"><span>${label}</span><span>${firstFew(list)}</span></div>` : '';
+  const top = any ? `<div class="rrow kv"><span>This week</span><span>${gl.week}</span></div>${kv('Strong at',gl.strong)}${kv('Working on',gl.working)}${kv('Not tried yet',gl.untried)}`
+    : `<p>No games played yet. ${kidName()}'s progress will show here.</p>`;
+  return `<h3>Summary</h3><div class="rgroup glance">${top}</div>
+    <p class="rhint">Dots grow with each game's flower: sprout, bud, bloom, butterfly. Tap a skill for details.</p>
+    ${SKILLS.map(([area, list])=>`<h3>${area}</h3><div class="rgroup">${list.map(skillRow).join('')}</div>`).join('')}
+    <h3>Save and move</h3>
+    <div class="rbtns"><button id="rCopy" class="rbtn">Copy summary</button><button id="rBackup" class="rbtn">Save backup file</button>
+      <button id="rRestore" class="rbtn">Restore from file</button><button id="rMove" class="rbtn">Move progress</button>
+      <input type="file" id="rFile" accept="application/json,.json" class="hidden"></div>
+    <p class="rsub" id="rBackupNote"></p>
     <textarea id="rText" class="hidden" aria-label="Progress text"></textarea><button id="rLoad" class="rbtn hidden">Load pasted progress</button>
-    <h3>Backup</h3><p class="rsub">Save a file of all progress and settings, and restore it on any phone or after a reset.</p>
-    <div class="rbtns"><button id="rBackup" class="rbtn">Save backup file</button><button id="rRestore" class="rbtn">Restore from file</button>
-    <input type="file" id="rFile" accept="application/json,.json" class="hidden"></div><p class="rsub" id="rBackupNote"></p>`;
+    <p class="rhint">A backup file holds all progress and settings, for any phone or after a reset. Move progress copies it as text between the Claude app and the web link.</p>
+    <div class="rbtns"><button id="rReset" class="rbtn small">Erase all progress</button></div>`;
+}
+function skillRow([name, k]){
+  const lv = skillLevel(k);
+  const head = `<span class="tinyart">${k==='team' ? '👨👧' : friendArt(k)}</span><span class="pname">${name}</span>
+    <span class="sdots">${[1,2,3,4].map(i=>`<i class="${i<=lv?'on':''}"></i>`).join('')}<b>${LEVELS[lv]}</b></span>`;
+  return lv ? `<details class="prow"><summary>${head}</summary><div class="pdetail">${k==='team' ? teamDetail() : gameDetail(k)}</div></details>`
+    : `<div class="prow off">${head}</div>`;
+}
+function gameDetail(k){
+  const g = gstat(k), td = g.days[today()], t = tricky(g), week = lastDays(7);
+  let h = `<p>${GAME_NAMES[k]} · ${FLOWERS[k].name}: ${STAGE_NAME[g.stage||0]}${levelText(k)}</p>`;
+  if(g.asked) h += `<p>${g.asked} answers · <b>${pct(g.firstTry,g.asked)}%</b> first try · best streak ${g.best}${td ? ` · today ${pct(td.firstTry,td.asked)}% of ${td.asked}` : ''}</p>`;
+  if(week.some(d=>g.days[d])) h += `<div class="week" aria-label="First-try percent, last 7 days">${week.map(d=>{ const x=g.days[d];
+    return `<div class="bar" title="${d}"><i style="height:${x?Math.max(4,Math.round(pct(x.firstTry,x.asked)*0.4)):0}px"></i><span>${dayLabel(d)[0]}</span></div>`; }).join('')}</div>`;
+  if(t.length) h += `<p class="rlabel">Trickiest: ${t.map(([q,i])=>`${q} (missed ${i.missed} of ${i.asked})`).join(', ')}</p>`;
+  return h;
+}
+function teamDetail(){
+  const team = (name, d, unit) => d.history.length
+    ? `<p>${name}: ${d.history.length} games · ${d.history.filter(x=>x.win).length} wins · record <b>${(d.best||0).toLocaleString()} ${unit}</b></p>` : '';
+  return team('Map Team', coopData, 'miles') + team('Web Team', webData, 'bugs off');
 }
 function wireProgress(){
   const ta = $('#rText');
@@ -2750,40 +2682,36 @@ function wireProgress(){
   };
   let armed = false;
   $('#rReset').onclick = ()=>{
-    if(!armed){ armed = true; $('#rReset').textContent = 'Tap again to erase all'; return; }
+    if(!armed){ armed = true; $('#rReset').textContent = 'Tap again to erase everything'; return; }
     Object.keys(stats).forEach(k=>delete stats[k]); stars = 0; coopData = {best:null, history:[], partner:coopData.partner}; webData = {best:null, history:[]};
     saveSoon(); showReport('progress');
   };
-}
-function skillsHTML(){
-  return `<div class="skillsmap">${SKILLS.map(([area, list])=>`<div class="sdomain"><div class="sdname">${area}</div>${list.map(([n,k])=>{
-    const lv = skillLevel(k);
-    return `<div class="srow"><span>${n}</span><span class="sdots">${[1,2,3,4].map(i=>`<i class="${i<=lv?'on':''}"></i>`).join('')}<b>${LEVELS[lv]}</b></span></div>`; }).join('')}</div>`).join('')}
-    <p class="rsub">Levels come from each game's flower: sprout = Starting, bud = Practicing, bloom = Getting it, butterfly = Mastered. Skill areas loosely follow the Head Start Early Learning Outcomes Framework. They're informal, not certified.</p></div>`;
 }
 function settingsHTML(){
   const sel = (id, cur, list) => `<select id="${id}">${list.map(([v,t])=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${t}</option>`).join('')}</select>`;
   const mins = list => list.map(m=>[m, m ? m+' minutes' : 'Off']);
   const hour = h => `${h%12||12} ${h<12?'AM':'PM'}`;
   const used = Math.round(dayUse().ms/60000);
+  const row = (label, control) => `<label class="rrow"><span>${label}</span><span class="rval">${control}</span></label>`;
+  const sw = (id, on) => `<input type="checkbox" role="switch" id="${id}"${on?' checked':''}>`;
   return `<div class="rsettings">
-    <label class="namefield">Child's name <input id="sName" maxlength="16" autocomplete="off" value="${cleanName(settings.name)}" placeholder="${DEFAULT_NAME}"></label>
-    <h3>Play limits</h3>
-    <label class="tgl">⏱️ Each visit ${sel('sTimer', settings.timer, mins([0,10,15,20,30,45]))}</label>
-    <label class="tgl">📅 Each day ${sel('sDaily', settings.daily, mins([0,15,20,30,45,60,90]))}</label>
-    <p class="rsub">Played today: ${used} minute${used===1?'':'s'}. Co-op games aren't counted.</p>
-    <label class="tgl">🌙 Garden sleeps from ${sel('sQuietFrom', settings.quietFrom ?? '', [['','Off'],...[17,18,19,20,21].map(h=>[h,hour(h)])])}
-      until ${sel('sQuietTo', settings.quietTo, [5,6,7,8,9].map(h=>[h,hour(h)]))}</label>
-    <label class="tgl">🌅 Wind down after ${sel('sWind', settings.windDown, [[0,'Off'],[3,'3 games'],[4,'4 games'],[5,'5 games']])}</label>
-    <p class="rsub">When a limit is reached, ${kidName()} finishes her round and the garden says goodbye. A grown-up can add time there.</p>
-    <label class="tgl">🔒 Grown-ups check: <b>${settings.pin ? 'PIN' : 'times-table question'}</b>
-      <button id="sPin" class="rbtn small">${settings.pin ? 'Remove PIN' : 'Set a PIN'}</button></label>
-    <h3>Sound</h3>
-    <label class="tgl"><input type="checkbox" id="sMotion"${settings.calmMotion?' checked':''}> Less motion${systemReduce?' (your phone already asks for this)':''}</label>
-    <label class="tgl"><input type="checkbox" id="sSfx"${settings.sfx?' checked':''}> Sound effects</label>
-    <label class="tgl"><input type="checkbox" id="sVoice"${settings.voice?' checked':''}> Voice</label>
-    <label class="tgl">🔊 Voice <select id="voicePick"></select><button id="voiceTest" class="rbtn small" aria-label="Test voice">Test</button></label>
-    <p class="rsub" id="voiceDetail"></p></div>`;
+    <h3>Child</h3><div class="rgroup">
+      ${row('Name', `<input id="sName" maxlength="16" autocomplete="off" value="${cleanName(settings.name)}" placeholder="${DEFAULT_NAME}">`)}</div>
+    <h3>Play time</h3><div class="rgroup">
+      ${row('Each visit', sel('sTimer', settings.timer, mins([0,10,15,20,30,45])))}
+      ${row('Each day', sel('sDaily', settings.daily, mins([0,15,20,30,45,60,90])))}
+      ${row('Wind down after', sel('sWind', settings.windDown, [[0,'Off'],[3,'3 games'],[4,'4 games'],[5,'5 games']]))}
+      <div class="rrow"><span>Garden sleeps</span><span class="rval">${sel('sQuietFrom', settings.quietFrom ?? '', [['','Off'],...[17,18,19,20,21].map(h=>[h,hour(h)])])}
+        to ${sel('sQuietTo', settings.quietTo, [5,6,7,8,9].map(h=>[h,hour(h)]))}</span></div></div>
+    <p class="rhint">Played today: ${used} minute${used===1?'':'s'}, not counting team games. At a limit, ${kidName()} finishes her round and the garden says goodbye. You can add time from there.</p>
+    <h3>Grown-ups check</h3><div class="rgroup">
+      <div class="rrow"><span>${settings.pin ? 'PIN' : 'Times-table question'}</span><button id="sPin" class="rbtn small">${settings.pin ? 'Remove PIN' : 'Set a PIN'}</button></div></div>
+    <h3>Sound and motion</h3><div class="rgroup">
+      ${row('Sound effects', sw('sSfx', settings.sfx))}
+      ${row('Voice', sw('sVoice', settings.voice))}
+      <div class="rrow"><span>Which voice</span><span class="rval"><select id="voicePick" aria-label="Which voice"></select><button id="voiceTest" class="rbtn small" aria-label="Test voice">Test</button></span></div>
+      ${row('Less motion', sw('sMotion', settings.calmMotion))}</div>
+    <p class="rhint" id="voiceDetail"></p>${systemReduce ? `<p class="rhint">This phone already asks apps for less motion.</p>` : ''}</div>`;
 }
 function wireSettings(){
   $('#sName').onchange = e=>{ settings.name = cleanName(e.target.value); e.target.value = settings.name; saveSoon(); renderGarden(); };
@@ -2810,15 +2738,20 @@ function wireSettings(){
   $('#voiceTest').onclick = ()=> say(`Hi ${kidName()}! Let's play!`);
 }
 function aboutHTML(){
+  const kv = (k, v) => `<div class="rrow kv"><span>${k}</span><span>${v}</span></div>`;
   return `<div class="about">
-    <p><b>Bean Sprouts</b> is a learning garden made for ${kidName()}. Each game has a garden friend who needs help, and helping grows that friend's flower.</p>
-    <p><b>Healthy play:</b> no ads, no streaks, scores or confetti on ${kidName()}'s screen, and no rewards for time spent. Flowers grow at most one stage per game per day, so the garden rewards trying many games over playing one game a lot. After a few games the garden gets sleepy and offers a goodbye, and Settings has visit and daily limits and sleep hours.</p>
-    <p><b>Privacy:</b> no accounts for ${kidName()}, no tracking, and no data beyond her first name and progress, saved where the summary above says.</p>
-    <p><b>Accessibility:</b> spoken instructions, large tap targets, light and dark mode, and reduced motion when the phone asks for it.</p>
-    <p><b>Works offline</b> once added to the Home Screen from the web link.</p>
-    ${errorLog.length ? `<h3>Problems seen on this device</h3><p class="rsub">${errorLog.length} logged, newest ${new Date(errorLog[errorLog.length-1].at).toLocaleString()}.</p>
-      <div class="rbtns"><button id="aErrCopy" class="rbtn small">Copy problem report</button><button id="aErrClear" class="rbtn small">Clear</button></div>` : ''}
-    <p class="rsub">Version ${VERSION}</p></div>`;
+    <p>Bean Sprouts is a learning garden made for ${kidName()}. Each game has a garden friend who needs help, and helping grows that friend's flower.</p>
+    <h3>Healthy play</h3>
+    <p>There are no ads, and no scores, streaks or confetti on ${kidName()}'s screen. Nothing rewards time spent. Each flower grows at most once a day,
+      so trying lots of games does more than replaying one. After a few games the garden gets sleepy and says goodbye.</p>
+    <h3>Details</h3><div class="rgroup">
+      ${kv('Version', VERSION)}
+      ${kv('Data kept', `${kidName()}'s first name and progress. No accounts, no tracking.`)}
+      ${kv('Offline', 'Works offline once added to the Home Screen from the web link.')}
+      ${kv('Access', 'Spoken instructions, large buttons, dark mode, less motion.')}
+      ${kv('Skill areas', 'Loosely follow the Head Start Early Learning Outcomes Framework. Informal, not certified.')}</div>
+    ${errorLog.length ? `<h3>Problems on this device</h3><div class="rgroup"><div class="rrow"><span>${errorLog.length} logged, newest ${new Date(errorLog[errorLog.length-1].at).toLocaleString()}</span></div></div>
+      <div class="rbtns"><button id="aErrCopy" class="rbtn small">Copy problem report</button><button id="aErrClear" class="rbtn small">Clear</button></div>` : ''}</div>`;
 }
 function wireAbout(){
   const c = $('#aErrCopy'); if(!c) return;

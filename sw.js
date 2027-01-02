@@ -1,6 +1,6 @@
 // Bean Sprouts offline support. The app shell is cached on install; the page itself is fetched fresh
 // when online (so updates arrive) and served from the cache when offline. Fonts are cached as used.
-const VERSION = '2.8.0';
+const VERSION = '2.9.0';
 const CACHE = 'bean-sprouts-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 

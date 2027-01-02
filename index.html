@@ -416,6 +416,21 @@ html,body{overscroll-behavior:none}
 .round{width:64px;height:64px;border-radius:50%;background:var(--card);font-size:32px;flex:none;border-bottom:6px solid rgba(0,0,0,.15)}
 .round:active{transform:translateY(3px);border-bottom-width:3px}
 #prompt{flex:1;text-align:center;font-size:clamp(22px,5.5vw,34px);font-weight:800;line-height:1.1}
+#prompt .buddy{display:inline-block;margin-right:.25em;transform-origin:50% 90%}
+.talking #prompt .buddy{animation:talkbob .3s ease-in-out infinite alternate}
+@keyframes talkbob{to{transform:translateY(-4px) scale(1.15)}}
+.storycard{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;background:rgba(30,42,74,.25);cursor:pointer}
+.storybox{background:var(--card);border-radius:32px;padding:20px 30px 22px;box-shadow:0 12px 40px rgba(0,0,0,.25);text-align:center;animation:storyin .45s ease-out}
+.storybox .sfriend{font-size:110px;line-height:1.05;animation:storybob .9s ease-in-out infinite alternate}
+.storybox .sscene{display:flex;justify-content:center;gap:14px;min-height:56px}
+.storybox .sscene span{font-size:48px;opacity:0;animation:storypop .4s ease-out forwards}
+.storybox .scap{font-size:clamp(24px,6vw,32px);font-weight:800;margin-top:6px}
+@keyframes storyin{from{transform:scale(.7);opacity:0}}
+@keyframes storybob{to{transform:translateY(-8px) rotate(4deg)}}
+@keyframes storypop{from{transform:scale(0) translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.facttoast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:14;max-width:88vw;background:var(--card);border-radius:18px;padding:8px 16px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:17px;font-weight:700;text-align:center;pointer-events:none;animation:fade 2.6s ease-in-out forwards}
+@keyframes fade{0%,100%{opacity:0}12%,85%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.talking #prompt .buddy,.storybox,.storybox .sfriend,.storybox .sscene span,.facttoast{animation:none}.storybox .sscene span{opacity:1}}
 #stars{font-size:22px;min-width:64px;text-align:right}
 #stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:6px 14px 10px;overflow-y:auto}
 
@@ -498,7 +513,7 @@ const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j
 const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const VERSION = '2.2.1';
+const VERSION = '2.3.0';
 // The child's name is a setting, so the file itself carries no name.
 const DEFAULT_NAME = 'Sprout';
 const cleanName = s => String(s||'').replace(/[^\p{L} '-]/gu,'').trim().slice(0,16);
@@ -556,34 +571,50 @@ function sayNatural(text, resolve){
   a.play().catch(a.onerror);
   return a;
 }
-let speakToken = 0, playing = null;
 function sayPhone(text, resolve){
-  const u = new SpeechSynthesisUtterance(String(text));
+  const u = new SpeechSynthesisUtterance(text);
   if(voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
   u.rate = 0.95; u.pitch = 1.05;
-  let done = false;
-  const fin = ()=>{ if(done) return; done=true; clearTimeout(safety); resolve(); };
-  u.onend = fin; u.onerror = fin;
-  const safety = setTimeout(fin, 2000 + String(text).length*85);
+  let safety;
+  // The safety net starts when speech starts, so a slow-starting voice isn't ended mid-line
+  const arm = ()=>{ clearTimeout(safety); safety = setTimeout(resolve, 1500 + text.length*110); };
+  u.onstart = arm; u.onend = u.onerror = ()=>{ clearTimeout(safety); resolve(); };
+  safety = setTimeout(arm, 2500);                     // no onstart at all: still end eventually
   if(synth.paused) synth.resume();
   synth.speak(u);
 }
-// Speaks one phrase at a time. A new say() stops the old one first, so voices never stack.
-function say(text){
+/* One line at a time, and a line always finishes.
+   say(text): if a line is playing, waits for it; if several lines wait, only the newest plays.
+   say(text, {now:true}): cuts in right away, for tap feedback like counting out loud. */
+let playing = null, endLine = null, busy = false, lineGen = 0, waitToken = 0, lineDone = Promise.resolve();
+function speakLine(text){
   return new Promise(resolve=>{
-    if(!settings.voice || !synth) return resolve();
-    const my = ++speakToken;
-    const go = ()=>{
-      if(my!==speakToken) return resolve();
-      if(settings.natural && API && text.length<=220) playing = sayNatural(text, resolve);
-      else sayPhone(text, resolve);
-    };
-    stopAudio();
-    if(synth.speaking || synth.pending){ synth.cancel(); setTimeout(go,90); } // iOS needs a beat after cancel
-    else go();
+    let done = false;
+    const fin = ()=>{ if(done) return; done = true; if(endLine===fin){ endLine = null; setTalking(false); } resolve(); };
+    endLine = fin; setTalking(true);
+    if(settings.natural && API && text.length<=220) playing = sayNatural(text, fin);
+    else sayPhone(text, fin);
   });
 }
+function startLine(text, delay){
+  const gen = ++lineGen; busy = true;
+  return (lineDone = wait(delay)
+    .then(()=> gen===lineGen ? speakLine(text) : undefined)
+    .then(()=>{ if(gen===lineGen) busy = false; }));
+}
+const waitTurn = my => lineDone.then(()=> my!==waitToken ? false : busy ? waitTurn(my) : true);
+function say(text, {now=false}={}){
+  if(!settings.voice || !synth || !text) return Promise.resolve();
+  text = String(text);
+  if(now){ const was = busy || synth.speaking || synth.pending; stopTalking(); return startLine(text, was ? 90 : 0); } // iOS needs a beat after cancel
+  if(!busy) return startLine(text, 0);
+  const my = ++waitToken;
+  return waitTurn(my).then(go=> go ? startLine(text, 0) : undefined);
+}
+const sayNow = t => say(t, {now:true});
 function stopAudio(){ if(playing){ playing.pause(); playing = null; } }
+// The friend in the top bar bobs while a line plays, so she can see who is talking
+const setTalking = on => document.body.classList.toggle('talking', on);
 // Voice budget: each game talks fully for its first few prompts, then goes mostly quiet.
 // After that: short essential cues only, sounds for right/wrong, and voice for big moments.
 // The 🔊 button always gives the full prompt.
@@ -591,10 +622,9 @@ const FULL_PROMPTS = 3;
 let talkCount = 0;
 const isQuiet = () => talkCount > FULL_PROMPTS;
 const sayIf = t => isQuiet() ? Promise.resolve() : say(t);
-const sayQ = (full, short) => isQuiet() ? (short ? say(short) : Promise.resolve()) : say(full);
 const cue = () => tone([523,784],0.09);                                   // gentle "your turn" sound
 const uhoh = () => tone([392,330,262],0.11);                              // thinking "hmm, not that one"
-function stopTalking(){ speakToken++; stopAudio(); if(synth) synth.cancel(); }
+function stopTalking(){ waitToken++; lineGen++; busy = false; if(endLine) endLine(); stopAudio(); if(synth) synth.cancel(); }
 
 /* ---------- Sounds ---------- */
 let actx;
@@ -620,13 +650,18 @@ const pip   = n => tone([440+n*40],0.1);
 
 /* ---------- State + shell ---------- */
 let stars = 0, locked = false, current = null, session = 0, misses = 0;
-const praise = () => [`Yay, ${kidName()}, you got it!`,'Woohoo, great job!',`You did it! High five, ${kidName()}.`,`Amazing job, ${kidName()}!`,'That is right! Super job.',`Way to go, ${kidName()}!`];
+const praise = () => ['Yay, you got it!','Woohoo, great job!','You did it!',`Amazing, ${kidName()}!`,"That's right!",`Way to go, ${kidName()}!`];
 
 function updateStars(){
   $('#stars').textContent = stars ? '⭐ '+stars : '';
   $('#starsHome').textContent = stars ? '⭐ '+stars+' stars' : '';
 }
-function setPrompt(t){ $('#prompt').textContent = t; }
+// t: plain text, or {em, text} from friendPrompt (the friend shows as its own element so it can "talk")
+function setPrompt(t){
+  const p = $('#prompt'), {em, text} = typeof t==='string' ? {text:t} : t;
+  p.textContent = text;
+  if(em) p.prepend(el('span','buddy',em));
+}
 
 function celebrate(){
   const star = el('div','bigstar','⭐'); document.body.appendChild(star);
@@ -653,10 +688,11 @@ async function win(text, next){
   if(grew){ celebrate(); growToast(k, grew, unlock); } else if(extra) celebrate(); else sparkleFlower();
   await wait(350);
   if(session!==my) return;
-  const growLine = grew ? `Wow! ${FRIENDS[k].name.split(' ')[0]}'s ${FLOWERS[k].name} ${STAGE_LINE[grew]}!${unlock?` And Zippy has something new: ${unlock}!`:''}` : '';
-  const big = [growLine, extra].filter(Boolean).join(' ');
-  if(isQuiet()){ if(big) await say(big); else await wait(300); }   // quiet: chime + sparkle does the cheering
-  else await say((text || pick(praise())) + (big ? ' '+big : ''));
+  // One short line. Big news wins; the grow toast shows the rest (and any new thing for Zippy).
+  const big = grew ? `Your ${FLOWERS[k].name} ${STAGE_LINE[grew]}!` : extra;
+  if(big) await say(big);
+  else if(!isQuiet()) await say(text || pick(praise()));
+  else await wait(300);                                              // quiet: chime + sparkle does the cheering
   await wait(250);
   if(session===my){ misses = 0; between(k, next); }
 }
@@ -664,7 +700,7 @@ function shakeBtn(btn){ btn.classList.remove('shake'); void btn.offsetWidth; btn
 function tryAgainSay(btn, line){ miss(); uhoh(); sayIf(line); shakeBtn(btn); }
 function tryAgain(btn){
   miss(); uhoh();
-  sayIf(misses>=2 ? `Let's slow down and look carefully, ${kidName()}.` : pick([`Ooh, so close, ${kidName()}. Try again.`,'Hmm, not that one. Try another one.','Nice try! You can do it.']));
+  sayIf(misses>=2 ? 'Look carefully.' : pick(['So close! Try again.','Not that one.','Nice try!']));
   shakeBtn(btn);
 }
 
@@ -694,35 +730,50 @@ function fitCell(n, cols, reserve, max=170){
   return Math.max(56, Math.floor(Math.min((st.clientWidth-28-gap*(cols-1))/cols, (st.clientHeight-reserve-gap*(rows-1))/rows, max)));
 }
 
-const introSeen = {};
+const storySeen = {};
 function startGame(name){
   session++; misses = 0; talkCount = 0;
   current = games[name];
   wrapHear(current);
   if(!visitStart) visitStart = Date.now();
   const friend = FRIENDS[name];
-  if(friend && friend.intro && !introSeen[name]){ introSeen[name] = true; current.introLine = friend.intro; }
   $('.foot').classList.toggle('hidden', !!current.noFlower);
   if(!current.noFlower){ drawFlower(gstat(name).health, ''); updateStreak(); }
   $('#home').classList.add('hidden');
   const g = $('#game'); g.classList.remove('hidden','screen-in'); void g.offsetWidth; g.classList.add('screen-in');
   updateStars();
   if(!current.noFlower && timeUp()) return showTimesUp();
-  if(current.introLine){
-    const b = el('div','herobanner', `<span class="bem">${friend.em}</span><span>${friend.name}</span>`);
-    document.body.appendChild(b); setTimeout(()=>b.remove(), 1700);
+  setPrompt('');
+  if(friend && friend.story && !storySeen[name]){
+    storySeen[name] = true; const my = session;
+    return showStory(name).then(()=>{ if(session===my) current.round(); });
   }
   current.round();
 }
+// The friend's story, told in pictures once per visit: the friend, a few things from their world,
+// and a three-word caption (the only spoken part). Tap to skip.
+function showStory(k){
+  const f = FRIENDS[k];
+  const card = el('div','storycard', `<div class="storybox"><div class="sfriend">${f.em}</div>
+    <div class="sscene">${f.scene.map((e,i)=>`<span style="animation-delay:${.3+i*.25}s">${e}</span>`).join('')}</div>
+    <div class="scap">${f.story}</div></div>`);
+  card.setAttribute('role','button'); card.setAttribute('aria-label', f.story);
+  document.body.appendChild(card);
+  say(f.story);
+  return new Promise(res=>{
+    const done = ()=>{ clearTimeout(t); card.remove(); res(); };
+    const t = setTimeout(done, 2800);
+    card.onclick = done;
+  });
+}
+// A fact for grown-ups to read aloud if they like (kept out of the voice track)
+function factToast(text){ const t = el('div','facttoast', text); document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
 // Route each game's prompts through the voice budget (wrapped once per game).
-// The friend's story line plays once, right before the first full prompt of the visit.
 function wrapHear(g){
   if(g.hearFull) return;
   g.hearFull = g.hear;
   g.hear = function(){
     talkCount++;
-    if(this.introLine){ const line = this.introLine; this.introLine = null; const my = session;
-      return say(line).then(()=>{ if(session===my) this.hearFull(); }); }
     if(!isQuiet()) return this.hearFull();
     const s = this.short && this.short();
     s ? say(s) : cue();
@@ -736,7 +787,7 @@ function goHome(){
 }
 $('#homeBtn').onclick = goHome;
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) stopTalking(); });
-$('#hearBtn').onclick = ()=> current && current.hearFull && current.hearFull();
+$('#hearBtn').onclick = ()=>{ if(current && current.hearFull){ stopTalking(); current.hearFull(); } };
 
 /* ---------- Game: Count the critters (ages 4-5: up to 20) ---------- */
 const critters = [['🐞','ladybugs','ladybug'],['🐸','frogs','frog'],['🐥','chicks','chick'],['🐟','fish','fish'],['🦋','butterflies','butterfly'],['🐢','turtles','turtle'],
@@ -746,9 +797,9 @@ const count = {
   max:6, streak:0, rounds:0, n:0, phase:'tap', last:0, kind:null, mixed:false, eyes:false,
   hear(){
     const what = this.kind[1];
-    if(this.phase==='tap') say(this.mixed ? `Hattie needs to know how many ${what} came to her party. Count just the ${what}. Tap each one!` : `Hattie needs to know how many ${what} came to her party. Tap each one to count them!`);
-    else if(this.eyes) say(`Count with your eyes, ${kidName()}. How many ${what} came to the party?`);
-    else say(`Great counting! How many ${what} came to Hattie's party?`);
+    if(this.phase==='tap') say(this.mixed ? `Count just the ${what}!` : `Tap and count the ${what}!`);
+    else if(this.eyes) say(`Count with your eyes!`);
+    else say(`How many ${what}?`);
   },
   round(){
     locked=false; this.rounds++;
@@ -769,11 +820,11 @@ const count = {
       const b = el('button','critter',c[0]);
       b.onclick = ()=>{
         if(b.classList.contains('done') || this.phase!=='tap') return;
-        if(c!==k){ tryAgainSay(b, `Oops, that's ${aOrAn(c[2])}, not ${aOrAn(k[2])}. Count just the ${k[1]}.`); return; }
+        if(c!==k){ tryAgainSay(b, `Oops, that's ${aOrAn(c[2])}!`); return; }
         counted++; b.classList.add('done');
         b.appendChild(el('span','badge',counted));
         pip(counted%12);
-        const spoken = say(String(counted));
+        const spoken = sayNow(String(counted));
         if(counted===this.n){ this.phase='ask'; spoken.then(()=>wait(300)).then(()=>{ if(current===this) this.ask(stage); }); }
       };
       wrap.appendChild(b);
@@ -790,7 +841,7 @@ const count = {
     stage.appendChild(choiceRow(items, x=>x, items.indexOf(this.n), ()=>{
       this.streak++;
       if(this.streak>=3 && this.max<20){ this.max+=2; this.streak=0; }
-      win(`Yes, ${this.n}! Hattie sets out ${this.n} snacks for the ${this.kind[1]}.`, ()=>this.round());
+      win(`Yes, ${this.n}!`, ()=>this.round());
     }));
   }
 };
@@ -802,7 +853,7 @@ const pattern = {
   // AB first, then ABC and AABB, then a missing piece, then trickier units
   levels:[{units:['AB'],missing:0,n:3},{units:['AB','ABC','AABB'],missing:0,n:4},{units:['AB','ABC','AABB'],missing:.4,n:4},{units:['ABC','AABB','ABB','AAB'],missing:.5,n:4}],
   ease(){ easeLevel(this); },
-  hear(){ say(this.missing ? `Oh no, someone wandered out of Penny's parade! Who's missing, ${kidName()}?` : `Penny's parade marches in a pattern. Who comes next in line, ${kidName()}?`); },
+  hear(){ say(this.missing ? `Who's missing?` : `Who comes next?`); },
   round(){
     locked=false;
     const lv = this.levels[this.level], unit = pick(lv.units);
@@ -841,7 +892,7 @@ const more = {
   // more/fewer with small, far-apart amounts first; sizes, then numbers to 10, then to 20
   levels:[{modes:['more','fewer']},{modes:['more','fewer','bigger','smaller']},{modes:['more','fewer','bigger','smaller','num','numSmall']},{modes:['more','fewer','num','num','numSmall','bigger','smaller']}],
   ease(){ easeLevel(this); },
-  hear(){ say({more:`Ellie the elephant is so hungry! Which side has more for Ellie?`, fewer:`Ellie is getting full. Which side has fewer?`, num:`Ellie can pick a bag of peanuts. Which number is bigger?`, numSmall:`Ellie is sharing with a little mouse. Which number is smaller?`, bigger:`Which snack is the biggest? That one is for Ellie!`, smaller:`Which snack is the smallest? That one is for Ellie's mouse friend.`}[this.mode]); },
+  hear(){ say({more:'Which side has more?', fewer:'Which side has fewer?', num:'Which number is bigger?', numSmall:'Which number is smaller?', bigger:'Which one is biggest?', smaller:'Which one is smallest?'}[this.mode]); },
   side(content, size, i, correct, line){
     const s = el('button','side', content); s.style.fontSize = size;
     s.onclick = ()=>{ if(locked) return;
@@ -861,7 +912,7 @@ const more = {
       const big = a>b ? 0 : 1, correct = this.mode==='more' ? big : 1-big;
       [a,b].forEach((n,i)=>{
         const s = this.side(e.repeat(n), n>9 ? 'clamp(22px,6.5vw,32px)' : 'clamp(28px,8.5vw,42px)', i, correct,
-          `Yes! That side has ${n}. That's ${this.mode==='more'?'more for Ellie':'fewer'}!`);
+          `Yes! ${n} is ${this.mode==='more'?'more':'fewer'}.`);
         s.setAttribute('aria-label', n+' items'); pair.appendChild(s);
       });
     } else if(this.mode==='num' || this.mode==='numSmall'){
@@ -902,8 +953,8 @@ const lettersGame = {
   ease(){ easeLevel(this); },
   hear(){
     const [L,s,word]=this.t;
-    if(this.reverse) say(`Hoot has a package for the ${word}. What letter does ${word} start with?`);
-    else say(`Hoot has a letter with ${this.lower?'little':'big'} ${letterName(L)} on it. ${letterName(L)} says ${s}. Who gets the letter? Find something that starts with ${s}!`);
+    if(this.reverse) say(`What does ${word} start with?`);
+    else say(`${letterName(L)} says ${s}. Who starts with ${s}?`);
   },
   round(){
     locked=false;
@@ -923,7 +974,7 @@ const lettersGame = {
       const card = el('button','letter', emoji); card.style.color='inherit';
       card.onclick = ()=>this.hear(); stage.appendChild(card);
       stage.appendChild(choiceRow(items, x=>`<span style="color:var(--tomato)">${show(x[0])}</span>`, items.indexOf(this.t), ()=>{
-        levelUp(this); win(`Yes! ${word} starts with ${letterName(L)}. Hoot delivers the package!`, ()=>this.round());
+        levelUp(this); win(`Yes! ${word} starts with ${letterName(L)}.`, ()=>this.round());
       }));
     } else {
       setPrompt(friendPrompt('letters', `Who gets the ${L} letter?`));
@@ -931,7 +982,7 @@ const lettersGame = {
       card.setAttribute('aria-label','Hear the letter '+L);
       card.onclick = ()=>this.hear(); stage.appendChild(card);
       stage.appendChild(choiceRow(items, x=>x[3], items.indexOf(this.t), ()=>{
-        levelUp(this); win(`Yes! ${word} starts with ${letterName(L)}. Hoot delivers the letter to the ${word}!`, ()=>this.round());
+        levelUp(this); win(`Yes! ${word} starts with ${letterName(L)}.`, ()=>this.round());
       }));
     }
     this.hear();
@@ -948,9 +999,7 @@ const add = {
   word(n){ return n===1 ? this.it[1] : this.it[2]; },
   hear(){
     const {a,b} = this;
-    say(this.countOn
-      ? `Nutty has ${a} ${this.word(a)} in her basket, and she finds ${b} more. How many does she have altogether?`
-      : `Nutty found ${a} ${this.word(a)}, and then ${b} more. ${kidName()}, how many is that altogether?`);
+    say(`${a}, and ${b} more. How many?`);
   },
   round(){
     locked=false; this.rounds++;
@@ -974,7 +1023,7 @@ const add = {
       stage.querySelector('.q2').textContent = sum;
       this.streak++;
       if(this.streak>=3 && this.maxSum<10){ this.maxSum++; this.streak=0; }
-      win(`Yes! ${a} plus ${b} is ${sum}. Nutty has ${sum} ${this.word(sum)}!`, ()=>this.round());
+      win(`Yes! ${a} plus ${b} is ${sum}.`, ()=>this.round());
     }));
     this.hear();
   }
@@ -998,7 +1047,7 @@ const rhymes = [
 ];
 const rhyme = {
   t:null, ans:null, lastFam:null,
-  hear(){ say(`Robin's song goes: ${this.t[0]}, ${this.t[0]}! Which one rhymes with ${this.t[0]}?`); },
+  hear(){ say(`What rhymes with ${this.t[0]}?`); },
   round(){
     locked=false;
     let fam; do{ fam = pick(rhymes); } while(fam===this.lastFam);
@@ -1015,8 +1064,8 @@ const rhyme = {
       const b = el('button','choice', it[1]);
       b.onclick = ()=>{
         if(locked) return;
-        if(it===ans){ b.classList.add('right'); win(`Yes! ${t[0]}, ${ans[0]}. They rhyme! Robin sings: ${t[0]} and ${ans[0]}!`, ()=>this.round()); }
-        else tryAgainSay(b, `${it[0]}? ${t[0]}, ${it[0]}. Hmm, those don't rhyme. Try again.`);
+        if(it===ans){ b.classList.add('right'); win(`Yes! ${t[0]}, ${ans[0]}!`, ()=>this.round()); }
+        else tryAgainSay(b, `${it[0]}? That doesn't rhyme.`);
       };
       row.appendChild(b);
     });
@@ -1032,9 +1081,8 @@ const takeaway = {
   word(n){ return n===1 ? this.it[1] : this.it[2]; },
   hear(){
     const {a,b} = this;
-    if(this.phase==='tap') say(`Pip the ghost wants to do a magic trick! There are ${a} ${this.word(a)}. Tap ${b} ${this.word(b)}, and Pip will make ${b===1?'it':'them'} disappear!`);
-    else if(this.auto) say(`Abracadabra! There were ${a} ${this.word(a)}, and Pip made ${b} disappear. How many are left?`);
-    else say(`Poof! ${a} take away ${b}. How many are left after Pip's trick?`);
+    if(this.phase==='tap') say(`Tap ${b} for Pip's trick!`);
+    else say(`${a} take away ${b}. How many left?`);
   },
   round(){
     locked=false; this.rounds++;
@@ -1052,7 +1100,7 @@ const takeaway = {
       t.onclick = ()=>{
         if(this.phase!=='tap' || t.classList.contains('gone')) return;
         t.classList.add('gone'); removed++; pip(removed);
-        const spoken = say(`${removed}`);
+        const spoken = sayNow(String(removed));
         if(removed===b){ this.phase='ask'; spoken.then(()=>wait(250)).then(()=>{ if(current===this) this.ask(stage); }); }
       };
       wrap.appendChild(t);
@@ -1073,7 +1121,7 @@ const takeaway = {
       stage.querySelector('.q2').textContent = ans;
       this.streak++;
       if(this.streak>=3 && this.maxA<10){ this.maxA++; this.streak=0; }
-      win(`Ta-da! ${this.a} take away ${this.b} is ${ans}.`, ()=>this.round());
+      win(`Ta-da! ${ans} left!`, ()=>this.round());
     }));
   }
 };
@@ -1081,10 +1129,7 @@ const takeaway = {
 /* ---------- NEW Game: Memory Match ---------- */
 const memory = {
   rounds:0, type:'num', first:null, busy:false, left:0,
-  hear(){
-    const how = {num:'each number with the group that has that many', case:'each big letter with its little letter', pic:'each letter with the picture that starts with it'}[this.type];
-    say(`Mo the mouse hid pairs under the leaves. Flip two leaves to find a match! Match ${how}.`);
-  },
+  hear(){ say(`Flip two leaves. Find a match!`); },
   round(){
     locked=false; this.rounds++; this.first=null; this.busy=false;
     this.type = ['num','case','pic'][(this.rounds-1)%3];
@@ -1121,12 +1166,12 @@ const memory = {
   flip(b,c){
     if(locked || this.busy || b.classList.contains('up')) return;
     b.classList.add('up'); b.innerHTML = c.html;
-    if(c.speak) say(c.speak);
+    if(c.speak) sayNow(c.speak);
     if(!this.first){ this.first = {b,c}; return; }
     const f = this.first; this.first = null;
     if(f.c.id===c.id){
       f.b.classList.add('matched'); b.classList.add('matched'); pip(6);
-      if(--this.left===0) win(`You found all of Mo's treasures, ${kidName()}!`, ()=>this.round());
+      if(--this.left===0) win(`You found them all!`, ()=>this.round());
       else sayIf(pick(['Match!','You found a match!','Yes, a match!']));
     } else {
       this.busy = true; tone([330,260],0.12);
@@ -1148,8 +1193,8 @@ const numline = {
   levels:[{max:10,labels:[0,5,10]},{max:10,labels:[0,10]},{max:20,labels:[0,10,20]},{max:20,labels:[0,20]}],
   ease(){ easeLevel(this); },
   hear(){
-    if(this.mode==='place') say(`Hop the bunny wants the carrot at ${this.t}. Tap the path where ${this.t} goes, so Hop can hop there!`);
-    else say(`Hop hopped onto the number path. What number is Hop on?`);
+    if(this.mode==='place') say(`Where does ${this.t} go?`);
+    else say(`What number is Hop on?`);
   },
   pct(n){ return n/this.max*100; },
   round(){
@@ -1190,7 +1235,7 @@ const numline = {
           win(d===0 ? `Exactly right! Hop found the carrot at ${this.t}!` : `So close! You found ${g}, and ${this.t} is right next to it. Great estimating!`, ()=>this.round());
         } else {
           miss(); uhoh();
-          sayIf(g<this.t ? `That's ${g}. ${this.t} is bigger, so it goes further this way.` : `That's ${g}. ${this.t} is smaller, so it goes back this way.`);
+          sayIf(g<this.t ? `That's ${g}. ${this.t} is bigger.` : `That's ${g}. ${this.t} is smaller.`);
           const arrow = el('div','nl-arrow '+(g<this.t?'r':'l'), g<this.t ? '➡️' : '⬅️'); arrow.style.left=this.pct(g)+'%'; line.appendChild(arrow);
           setTimeout(()=>arrow.remove(),1800);
           if(misses>=3) line.querySelector(`.nl-tick[data-n="${this.t}"]`).classList.add('hint');
@@ -1206,7 +1251,7 @@ const numline = {
       stage.appendChild(choiceRow(items, x=>x, items.indexOf(this.t), ()=>{
         tag.textContent=this.t; tag.style.left=this.pct(this.t)+'%'; tag.classList.add('show');
         levelUp(this);
-        win(`Yes! Hop is on ${this.t}. Great estimating!`, ()=>this.round());
+        win(`Yes! Hop is on ${this.t}!`, ()=>this.round());
       }));
     }
     this.hear();
@@ -1289,7 +1334,7 @@ const puzzle = {
         ['NY','PA','OH','WV','VA'],['ND','SD','NE','KS','MN'],['MI','WI','IL','IN','OH','IA'],
         ['MT','WY','ID','UT','CO','WA'],['ME','NH','VT','MA','CT','RI']],
   colors:['#FF5A4E','#FFC93C','#3DBE6B','#8B5CF6','#3BA8F5','#FF7AB6'],
-  hear(){ say(`A big wind blew states off Eli's map! Drag each one back home.`); },
+  hear(){ say(`Drag each state home!`); },
   round(){
     locked=false; this.drag=null;
     const set = this.idx < this.sets.length ? this.sets[this.idx] : pick(this.sets.slice(2));
@@ -1344,7 +1389,7 @@ const puzzle = {
     box.classList.add('lifted');
     this.drag = {k, box, fly, w, h, lift: Math.min(60, h*0.4)};
     this.move(e);
-    sayIf(STATE_INFO[k][0]+'!');
+    if(!isQuiet()) sayNow(STATE_INFO[k][0]+'!');
     this._mv = ev=>this.move(ev); this._up = ev=>this.end(ev);
     window.addEventListener('pointermove', this._mv); window.addEventListener('pointerup', this._up); window.addEventListener('pointercancel', this._up);
   },
@@ -1376,8 +1421,9 @@ const puzzle = {
         }
         this.drag = null;
         pip(6);
-        if(--this.left===0) win(`You fixed Eli's map, ${kidName()}! ${STATE_INFO[d.k][0]}! ${STATE_INFO[d.k][1]}`, ()=>this.round());
-        else sayQ(`${STATE_INFO[d.k][0]}! ${STATE_INFO[d.k][1]}`, STATE_INFO[d.k][0]);
+        factToast(`${STATE_INFO[d.k][0]}: ${STATE_INFO[d.k][1]}`);
+        if(--this.left===0) win(`You fixed Eli's map!`, ()=>this.round());
+        else sayNow(`${STATE_INFO[d.k][0]}!`);
       }, 220);
     } else {
       const br = d.box.getBoundingClientRect();
@@ -1385,7 +1431,7 @@ const puzzle = {
       d.fly.style.width = br.width+'px'; d.fly.style.height = br.height+'px';
       setTimeout(()=>{ d.fly.remove(); d.box.classList.remove('lifted'); this.drag = null; }, 260);
       miss(); uhoh();
-      sayIf(pick([`Hmm, ${STATE_INFO[d.k][0]} doesn't go there. Try another spot!`, 'Not quite! Look for the shape that matches.']));
+      sayIf(pick(['Not there. Try another spot!', 'Look for the matching shape.']));
       if(misses>=3) target.classList.add('hint');
     }
   }
@@ -1407,7 +1453,7 @@ const findState = {
          ['DE','MD','WV','RI','CT','MA','NH','VT']],
   ease(){ easeLevel(this); },
   pool(){ return this.pools.slice(0,this.level+1).flat(); },
-  hear(){ const n=STATE_INFO[this.t][0]; say(`Eli the eagle wants to fly to ${n}! Can you show Eli where ${n} is? Tap ${n} on the map.`); },
+  hear(){ say(`Where is ${STATE_INFO[this.t][0]}?`); },
   round(){
     locked=false;
     let t; do{ t = pick(this.pool()); } while(this.recent.includes(t));
@@ -1444,13 +1490,14 @@ const findState = {
       if(hit){
         paths[t].classList.add('found');
         this.streak++; if(this.streak>=2 && this.level<this.pools.length-1){ this.level++; this.streak=0; }
-        win(`Yes! Eli flies to ${STATE_INFO[t][0]}! ${STATE_INFO[t][1]}`, ()=>this.round());
+        factToast(`${STATE_INFO[t][0]}: ${STATE_INFO[t][1]}`);
+        win(`Yes! That's ${STATE_INFO[t][0]}!`, ()=>this.round());
       } else {
         miss(); uhoh();
         const under = document.elementFromPoint(e.clientX,e.clientY);
         const k = under && under.dataset && under.dataset.k;
         if(k){ under.classList.add('wrong'); setTimeout(()=>under.classList.remove('wrong'),900); }
-        sayIf(k && STATE_INFO[k] ? `That's ${STATE_INFO[k][0]}. Eli is still looking for ${STATE_INFO[t][0]}!` : `Hmm, try again! Find ${STATE_INFO[t][0]}.`);
+        sayIf(k && STATE_INFO[k] ? `That's ${STATE_INFO[k][0]}. Find ${STATE_INFO[t][0]}!` : `Find ${STATE_INFO[t][0]}!`);
         if(misses>=3) paths[t].classList.add('hint');
       }
     };
@@ -1482,8 +1529,8 @@ const coop = {
   total(who){ return this.rounds.filter(r=>!who||r.player===who).reduce((s,r)=>s+r.miles,0); },
   hear(){
     if(this.phase==='turn'){ const n=STATE_INFO[this.cur][0];
-      say(this.player()==='p1' ? `${p1Name()}'s turn! Where does ${n} go? Drag it onto the map.` : `${kidName()}'s turn! Can you put ${n} where it goes on the map?`); }
-    else if(this.phase==='intro') say(`Let's play Map Team! ${p1Name()} and ${kidName()} take turns putting states on Eli the eagle's map. Eli flies the miles you're off, so keep it under 5,000 miles together!`);
+      say(`${whoName(this.player())}, where's ${n}?`); }
+    else if(this.phase==='intro') say(`Let's play Map Team!`);
   },
   round(){ this.intro(); },
   intro(){
@@ -1574,7 +1621,7 @@ const coop = {
     this.reveal(d.box.dataset.color, m.x-tcx, m.y-tcy, tcx, tcy, miles);
   },
   reveal(color, dx, dy, tcx, tcy, miles){
-    const svg=this.svg, pl=this.player(), name=STATE_INFO[this.cur][0];
+    const svg=this.svg, pl=this.player();
     this.rounds.push({player:pl, k:this.cur, miles});
     // Where they put it (player color) vs where it really is (green), joined by a dashed line
     const guess = document.createElementNS(SVGNS,'path'); guess.setAttribute('d', US[this.cur]);
@@ -1585,7 +1632,7 @@ const coop = {
       ln.setAttribute('x1',tcx+dx); ln.setAttribute('y1',tcy+dy); ln.setAttribute('x2',tcx); ln.setAttribute('y2',tcy);
       ln.setAttribute('class','missline'); svg.appendChild(ln);
     }
-    const tier = miles<60 ? ['Bullseye! 🎯','Bullseye!'] : miles<200 ? ['So close!','So close!'] : miles<500 ? ['Nice try!','Nice try!'] : ['A little far','That was a little far, but that\'s okay!'];
+    const tier = miles<60 ? ['Bullseye! 🎯','Bullseye!'] : miles<200 ? ['So close!','So close!'] : miles<500 ? ['Nice try!','Nice try!'] : ['A little far','Good try!'];
     const stage=$('#stage'); stage.querySelector('.scorebar').replaceWith(this.scorebar());
     const tray = stage.querySelector('.cooptray'); tray.innerHTML='';
     const last = this.turnNo===COOP_TURNS-1;
@@ -1595,8 +1642,8 @@ const coop = {
     btn.onclick = ()=>{ this.turnNo++; last ? this.finish() : this.turn(); };
     tray.appendChild(btn);
     if(miles<200) chime(); else pip(2);
-    const fact = pl==='p1' ? '' : ` ${name}! ${STATE_INFO[this.cur][1]}`;
-    sayQ(`${tier[1]} ${whoName(pl)} was ${miles} miles away.${fact}`, `${miles} miles.`);
+    if(pl!=='p1') factToast(`${STATE_INFO[this.cur][0]}: ${STATE_INFO[this.cur][1]}`);
+    say(tier[1]);
   },
   async finish(){
     this.phase='end'; locked=false;
@@ -1622,13 +1669,13 @@ const coop = {
     if(record){
       bigCelebrate();
       await wait(700); if(session!==my) return;
-      say(`New team record! ${total} miles! Amazing teamwork, ${p1Name()} and ${kidName()}!`);
+      say(`New team record!`);
     } else if(win){
       chime(); celebrate(); await wait(600); if(session!==my) return;
-      say(`We did it! ${total} miles. Team wins!`);
+      say(`We did it! Team wins!`);
     } else {
       await wait(300); if(session!==my) return;
-      say(`We got ${total} miles. So close! Let's try again!`);
+      say(`So close! Let's try again!`);
     }
   }
 };
@@ -1701,15 +1748,15 @@ function openHeroDesigner(onDone){
       <button class="bigbtn hddone">Done! ➜</button></div>`;
     ov.querySelectorAll('[data-key]').forEach(btn=>btn.onclick=()=>{
       const k=btn.dataset.key, v=btn.dataset.val;
-      if(!isOpen(k,v)){ boop(); say(`Help your garden friends grow more flowers to unlock that!`); return; }
+      if(!isOpen(k,v)){ boop(); say(`Grow flowers to unlock that!`); return; }
       hero[k] = v; pip(4);
       say(k==='body' ? `${HERO_BODIES[v][2]} Zippy!` : k==='cape' ? `${HERO_CAPES[v][2]} cape!` : v==='none' ? 'No extras!' : `${HERO_EXTRAS[v]}!`);
       render();
     });
-    ov.querySelector('.hddone').onclick = ()=>{ ov.remove(); refreshHeroArt(); saveSoon(); say(`Looking awesome! Zippy is ready!`); onDone && onDone(); };
+    ov.querySelector('.hddone').onclick = ()=>{ ov.remove(); refreshHeroArt(); saveSoon(); say(`Looking awesome, Zippy!`); onDone && onDone(); };
   };
   render(); document.body.appendChild(ov);
-  say(`${kidName()}, dress up Zippy! Grow flowers in your garden to unlock new things.`);
+  say(`Dress up Zippy!`);
 }
 function pipSVG(){
   return `<svg viewBox="-40 -45 80 90" class="psvg" aria-hidden="true">
@@ -1728,7 +1775,7 @@ const zippyGame = {
   levels:[{n:3,min:1,max:2,blocks:0,straight:true},{n:3,min:2,max:3,blocks:0,turn:true},{n:3,min:3,max:3,blocks:1},
           {n:4,min:3,max:4,blocks:1},{n:4,min:4,max:5,blocks:2,loop:true}],
   ease(){ easeLevel(this); },
-  hear(){ say(`${kidName()}, help Zippy rescue the kitten! Tap the arrows to plan Zippy's swings, then press Go.`); },
+  hear(){ say(`Tap arrows, then press Go!`); },
   gen(){
     const L = this.levels[this.level], n = L.n;
     for(let tries=0; tries<500; tries++){
@@ -1787,7 +1834,7 @@ const zippyGame = {
     const banner = el('div','herobanner', `${zippySVG()}<span>Zippy to the rescue!</span>`); stage.appendChild(banner);
     setTimeout(()=>banner.remove(), 1700);
     tone([392,523,659,784],0.09);
-    this.firstDone ? this.hear() : (this.firstDone = true, say(`Zippy to the rescue! ${kidName()}, a kitten is stuck on the roof. Tap the arrows to plan Zippy's swings, then press Go.`));
+    this.hear();
   },
   // Shoot a web line to the next square, then swing
   async zip([r,c]){
@@ -1803,14 +1850,14 @@ const zippyGame = {
   },
   add(d){
     if(this.running||locked) return;
-    if(this.plan.length >= this.map.d + 4){ say("That's a lot of swings! Press Go to try it."); return; }
-    this.plan.push({d,t:1}); this.renderPlan(); isQuiet() ? pip(['U','R','D','L'].indexOf(d)+3) : say(DIRS[d][3]);
+    if(this.plan.length >= this.map.d + 4){ say("That's a lot! Press Go."); return; }
+    this.plan.push({d,t:1}); this.renderPlan(); isQuiet() ? pip(['U','R','D','L'].indexOf(d)+3) : sayNow(DIRS[d][3]);
   },
-  twice(){ if(this.running||locked||!this.plan.length) return; const p=this.plan[this.plan.length-1]; p.t = p.t>1?1:2; this.renderPlan(); say(p.t>1?'Two times':'One time'); },
+  twice(){ if(this.running||locked||!this.plan.length) return; const p=this.plan[this.plan.length-1]; p.t = p.t>1?1:2; this.renderPlan(); sayNow(p.t>1?'Two times':'One time'); },
   undo(){ if(this.running||locked) return; this.plan.pop(); this.renderPlan(); },
   async go(){
     if(this.running||locked) return;
-    if(!this.plan.length){ say('Tap the arrows first to make a plan!'); return; }
+    if(!this.plan.length){ say('Tap the arrows first!'); return; }
     this.running=true; const my=session, m=this.map;
     this.pip.classList.add('hidden'); this.grid.querySelectorAll('.glow').forEach(x=>x.classList.remove('glow'));
     this.place(m.start,false); await wait(250);
@@ -1821,7 +1868,7 @@ const zippyGame = {
         if(nr<0||nc<0||nr>=m.n||nc>=m.n||m.blocks.has(nr+','+nc)){
           this.z.classList.remove('bonk'); void this.z.offsetWidth; this.z.classList.add('bonk');
           miss();
-          uhoh(); sayIf(m.blocks.has(nr+','+nc) ? 'Bonk! Zippy bumped into a chimney. Let\'s fix the plan.' : 'Whoa! Zippy can\'t swing off the roof. Let\'s fix the plan.');
+          uhoh(); sayIf(m.blocks.has(nr+','+nc) ? 'Bonk! A chimney!' : 'Whoa! Off the roof!');
           await wait(1100); if(session!==my) return;
           return this.reset();
         }
@@ -1835,7 +1882,7 @@ const zippyGame = {
       this.streak++; if(this.streak>=3 && this.level<this.levels.length-1){ this.level++; this.streak=0; }
       win(pick([`Yay! Zippy rescued the kitten!`,`Hooray! The kitten is safe! Great plan, ${kidName()}!`]), ()=>this.round());
     } else {
-      miss(); uhoh(); sayIf('Almost! Zippy needs to swing all the way to the kitten.');
+      miss(); uhoh(); sayIf('Almost! Swing to the kitten.');
       await wait(1100); if(session!==my) return;
       this.reset();
     }
@@ -1848,7 +1895,7 @@ const zippyGame = {
       this.map.path.slice(1,k+1).forEach(([r,c])=>this.grid.querySelector(`[data-rc="${r},${c}"]`).classList.add('glow'));
       const [r,c] = this.map.path[k];
       this.pip.style.transform=`translate(${c*this.cs}px, ${r*this.cs}px)`; this.pip.classList.remove('hidden'); this.pip.classList.remove('shine'); void this.pip.offsetWidth; this.pip.classList.add('shine');
-      sayIf(`Pip is glowing to show the way! Follow Pip.`); tone([988,1319],0.1);
+      sayIf(`Follow glowing Pip!`); tone([988,1319],0.1);
     }
   }
 };
@@ -1862,9 +1909,9 @@ const webTeam = {
   player(){ return this.turnNo%2===0 ? 'p1' : 'kid'; },
   total(id){ return this.rounds.filter(r=>!id||r.player===id).reduce((s,r)=>s+r.off,0); },
   hear(){
-    if(this.phase==='look') say(`${whoName(this.player())}'s turn! Look at all the bugs in Zippy's web! How many are there?`);
-    else if(this.phase==='guess') say(`Pip made the bugs invisible! ${whoName(this.player())}, how many bugs did you see?`);
-    else if(this.phase==='intro') say(`Let's play Web Team! Guess how many bugs are in Zippy's web. Try to be less than ${WEB_GOAL} bugs off together.`);
+    if(this.phase==='look') say(`${whoName(this.player())}'s turn! Look!`);
+    else if(this.phase==='guess') say(`How many bugs did you see?`);
+    else if(this.phase==='intro') say(`Let's play Web Team!`);
   },
   round(){ this.intro(); },
   intro(){
@@ -1944,8 +1991,8 @@ const webTeam = {
   key(k){
     if(this.phase!=='guess') return;
     if(k==='⌫') this.guess = this.guess.slice(0,-1);
-    else if(k==='✓'){ if(this.guess==='') { say('Tap the numbers to make your guess!'); return; } return this.reveal(); }
-    else if(this.guess.length<2){ this.guess = (this.guess==='0'?'':this.guess) + k; say(this.guess); }
+    else if(k==='✓'){ if(this.guess==='') { say('Tap the numbers first!'); return; } return this.reveal(); }
+    else if(this.guess.length<2){ this.guess = (this.guess==='0'?'':this.guess) + k; sayNow(this.guess); }
     this.disp.textContent = this.guess || '?';
   },
   async reveal(){
@@ -1956,7 +2003,7 @@ const webTeam = {
     for(let i=0;i<n;i++){
       this.bugs[i].classList.remove('gone'); this.bugs[i].classList.add('pop');
       cnum.textContent = i+1;
-      if(kid) say(String(i+1)); else if(i%3===0) pip(i%12);
+      if(kid) sayNow(String(i+1)); else if(i%3===0) pip(i%12);
       await wait(kid ? 480 : 70); if(session!==my) return;
     }
     await wait(kid ? 500 : 300); if(session!==my) return;
@@ -1971,7 +2018,7 @@ const webTeam = {
     btn.onclick = ()=>{ this.turnNo++; last ? this.finish() : this.turn(); };
     this.under.appendChild(btn);
     if(off<=2) chime(); else pip(2);
-    sayQ(`${tier[1]} There were ${n} bugs. ${whoName(pl)} guessed ${g}, that's ${off} off.`, `${n} bugs. ${off} off.`);
+    say(`${n} bugs! ${tier[1]}`);
   },
   async finish(){
     this.phase='end'; locked=false;
@@ -1993,9 +2040,9 @@ const webTeam = {
     const again = el('button','bigbtn','Play again ➜'); again.onclick=()=>this.intro();
     card.appendChild(again); stage.appendChild(card);
     const my=session;
-    if(record){ bigCelebrate(); await wait(700); if(session!==my) return; say(`New team record! Only ${total} bugs off! Amazing teamwork, ${p1Name()} and ${kidName()}!`); }
-    else if(win){ chime(); celebrate(); await wait(600); if(session!==my) return; say(`We did it! ${total} bugs off. Team wins!`); }
-    else { await wait(300); if(session!==my) return; say(`We were ${total} bugs off. So close! Let's try again!`); }
+    if(record){ bigCelebrate(); await wait(700); if(session!==my) return; say(`New team record!`); }
+    else if(win){ chime(); celebrate(); await wait(600); if(session!==my) return; say(`We did it! Team wins!`); }
+    else { await wait(300); if(session!==my) return; say(`So close! Let's try again!`); }
   }
 };
 Object.assign(games, { zippy: zippyGame, web: webTeam });
@@ -2005,25 +2052,25 @@ webTeam.short = function(){ return this.phase==='look' ? `${whoName(this.player(
 // Each solo game has a garden friend who needs the child's help. Helping (first-try answers) grows
 // that friend's flower in her garden. `intro` is spoken once per visit, before the first prompt.
 const FRIENDS = {
-  count:    {em:'🦔', name:'Hattie the hedgehog', intro:`Hattie the hedgehog is having a garden party! Help her count her guests, so everyone gets a snack.`},
-  pattern:  {em:'🦚', name:'Penny the peacock',   intro:`Penny the peacock leads the garden parade. Everyone marches in a pattern. Help her keep the line right!`},
-  more:     {em:'🐘', name:'Ellie the elephant',  intro:`Ellie the elephant is very hungry. Help her pick the right snacks!`},
-  letters:  {em:'🦉', name:'Hoot the owl',        intro:`Hoot the owl delivers the garden mail. Each letter goes to something that starts with its sound.`},
-  add:      {em:'🐿️', name:'Nutty the squirrel',  intro:`Nutty the squirrel is filling her basket. Help her count how many she has altogether.`},
-  takeaway: {em:'👻', name:'Pip the ghost',       intro:`Pip the ghost loves magic tricks. Pip makes things disappear. You figure out how many are left!`},
-  rhyme:    {em:'🐦', name:'Robin',               intro:`Robin the bird sings rhyming songs. Help her find the word that rhymes, so she can finish her song.`},
-  memory:   {em:'🐭', name:'Mo the mouse',        intro:`Mo the mouse hid pairs of treasures under the leaves. Flip two leaves to find a pair!`},
-  numline:  {em:'🐰', name:'Hop the bunny',       intro:`Hop the bunny is looking for carrots on the number path. Help Hop hop to the right number!`},
-  puzzle:   {em:'🦅', name:'Eli the eagle',       intro:`A big wind blew states off Eli the eagle's map! Put them back so Eli can fly.`},
-  findState:{em:'🦅', name:'Eli the eagle',       intro:`Eli the eagle flies all over the country. Show Eli where to fly!`},
+  count:    {em:'🦔', name:'Hattie the hedgehog', story:"Hattie's garden party!", scene:['🎉','🧁','🎈']},
+  pattern:  {em:'🦚', name:'Penny the peacock',   story:"Penny's parade!",        scene:['🥁','🎺','🚩']},
+  more:     {em:'🐘', name:'Ellie the elephant',  story:'Ellie is hungry!',       scene:['🥜','🍎','🍌']},
+  letters:  {em:'🦉', name:'Hoot the owl',        story:"Hoot's mail time!",      scene:['✉️','📬','📦']},
+  add:      {em:'🐿️', name:'Nutty the squirrel',  story:"Nutty's nut basket!",    scene:['🧺','🌰','🍄']},
+  takeaway: {em:'👻', name:'Pip the ghost',       story:"Pip's magic trick!",     scene:['🎩','🪄','✨']},
+  rhyme:    {em:'🐦', name:'Robin',               story:"Robin's rhyme song!",    scene:['🎵','🌳','🎶']},
+  memory:   {em:'🐭', name:'Mo the mouse',        story:"Mo's hidden treasures!", scene:['🍃','💎','🍃']},
+  numline:  {em:'🐰', name:'Hop the bunny',       story:'Hop wants carrots!',     scene:['🥕','1️⃣','🥕']},
+  puzzle:   {em:'🦅', name:'Eli the eagle',       story:"Fix Eli's map!",         scene:['🌬️','🗺️','🍂']},
+  findState:{em:'🦅', name:'Eli the eagle',       story:'Fly with Eli!',          scene:['☁️','🗺️','☁️']},
   zippy:    {em:'🕷️', name:'Zippy'},
-  clock:    {em:'🦆', name:'Dottie the duckling', intro:`Dottie the duckling doesn't have a watch. Help her read the clock, so she knows what to do next!`},
-  words:    {em:'🐛', name:'Wiggles the bookworm',intro:`Wiggles the bookworm found some name tags. Read the word, and help Wiggles put it on the right picture.`},
-  trace:    {em:'🐌', name:'Shelly the snail',    intro:`Shelly the snail draws with her shiny trail. Lead her along the dots to draw for her friends!`},
-  shapes:   {em:'🐻', name:'Theo the bear',       intro:`Theo the bear is packing a picnic, and all his food is cut into shapes. Help Theo find what he needs!`},
-  sort:     {em:'🦦', name:'Ollie the otter',     intro:`Ollie the otter keeps the river tidy. Things floated by and got mixed up. Help Ollie sort them!`}
+  clock:    {em:'🦆', name:'Dottie the duckling', story:"Dottie's busy day!",     scene:['⏰','🥣','🛁']},
+  words:    {em:'🐛', name:'Wiggles the bookworm',story:"Wiggles' name tags!",    scene:['📖','🏷️','🖼️']},
+  trace:    {em:'🐌', name:'Shelly the snail',    story:"Shelly's shiny trail!",  scene:['✨','⭐','❤️']},
+  shapes:   {em:'🐻', name:'Theo the bear',       story:"Theo's shape picnic!",   scene:['🧺','🔺','🍉']},
+  sort:     {em:'🦦', name:'Ollie the otter',     story:'Tidy the river!',        scene:['🌊','🛶','🪵']}
 };
-const friendPrompt = (k, text) => `${FRIENDS[k].em} ${text}`;
+const friendPrompt = (k, text) => ({em: FRIENDS[k].em, text});
 
 /* ---------- The child's garden: one flower per solo game ---------- */
 // Stages only go up (never decay). `strict` games (easiest to coast on) need one more first-try
@@ -2159,7 +2206,7 @@ function showVariety(k, next){
   card.appendChild(row);
   const keep = el('button','holdbtn',`Keep helping ${FRIENDS[k].name.split(' ')[0]}`); keep.onclick = ()=>next();
   card.appendChild(keep); stage.appendChild(card);
-  say(`${FRIENDS[k].name} says thank you, ${kidName()}! ${picks.map(p=>FRIENDS[p].name.split(' ')[0]).join(' and ')} need your help too.`);
+  say(`${FRIENDS[k].name.split(' ')[0]} says thank you!`);
 }
 
 /* ---------- Play timer (optional, set by grown-ups) ---------- */
@@ -2189,12 +2236,12 @@ function showTimesUp(next){
   more.addEventListener('pointerdown', start); ['pointerup','pointerleave','pointercancel'].forEach(ev=>more.addEventListener(ev, stop));
   stage.appendChild(card);
   tone([523,440,392,330],0.22);
-  say(`That's all the garden time for today, ${kidName()}! ${names.length?`Thank you for helping ${names.join(' and ')}. `:''}Your flowers will be here next time.`);
+  say(`Garden time is done!`);
 }
 // Called between rounds: time-up card, one-minute heads-up, or a nudge toward other friends
 function between(k, next){
   if(current && !current.noFlower && timeUp()) return showTimesUp(next);
-  if(!warned && timeLeft() < 60000){ warned = true; say(`One more minute of garden time!`).then(next); return; }
+  if(!warned && timeLeft() < 60000){ warned = true; say(`One more minute!`).then(next); return; }
   if(varietyDue(k)) return showVariety(k, next);
   next();
 }
@@ -2526,10 +2573,10 @@ const clockGame = {
   levels:[{modes:['find'],n:3,half:false},{modes:['find','read'],n:3,half:false},{modes:['find','read','set'],n:4,half:false},{modes:['find','read','set'],n:4,half:true}],
   ease(){ easeLevel(this); },
   hear(){
-    const [act] = DOTTIE_DAY[this.h], t = timeWords(this.h,this.m);
-    if(this.mode==='find') say(`Dottie ${act} at ${t}. Which clock says ${t}?`);
-    else if(this.mode==='read') say(`Look at Dottie's clock. It's time for Dottie to do something! What time does the clock say?`);
-    else say(`Dottie ${act} at ${t}. Turn the little hand to ${this.h}, then press check.`);
+    const t = timeWords(this.h,this.m);
+    if(this.mode==='find') say(`Which clock says ${t}?`);
+    else if(this.mode==='read') say(`What time is it?`);
+    else say(`Turn the little hand to ${this.h}.`);
   },
   short(){ return this.mode==='read' ? null : `${timeWords(this.h,this.m)}.`; },
   scene(){ const [act, em] = DOTTIE_DAY[this.h]; return el('div','duckrow', `<span class="duckscene">🦆</span><span class="duckscene">${em}</span><span>Dottie ${act}</span>`); },
@@ -2588,14 +2635,14 @@ const clockGame = {
     check.onclick = ()=>{
       if(locked) return;
       if(this.setH===this.h) return this.right();
-      tryAgainSay(check, `That says ${this.setH} o'clock. Dottie needs ${this.h} o'clock.`);
+      tryAgainSay(check, `That's ${this.setH}. Try ${this.h}!`);
       if(misses>=3) big.innerHTML = clockSVG(this.setH,0,this.h);
     };
     pad.append(back, fwd, check); stage.appendChild(pad);
   },
   right(){
     levelUp(this);
-    win(`Yes! It's ${timeWords(this.h,this.m)}. Dottie ${DOTTIE_DAY[this.h][0]}!`, ()=>this.round());
+    win(`Yes! Dottie ${DOTTIE_DAY[this.h][0]}!`, ()=>this.round());
   }
 };
 
@@ -2614,8 +2661,8 @@ const wordsGame = {
   ease(){ easeLevel(this); },
   hear(){
     const L = this.levels[this.level];
-    if(L.first) say(`Wiggles found a name tag. Look at the first letter. It says ${SOUNDS[this.w[0][0]]}. Which picture starts with ${SOUNDS[this.w[0][0]]}?`);
-    else say(`Wiggles found a name tag. Read the word, then find its picture! Tap Sound it out for help.`);
+    if(L.first) say(`Which one starts with ${SOUNDS[this.w[0][0]]}?`);
+    else say(`Read it, then find the picture!`);
   },
   short(){ return this.levels[this.level].first ? `${SOUNDS[this.w[0][0]]}.` : null; },
   pickWord(L){
@@ -2646,7 +2693,7 @@ const wordsGame = {
     const btn = el('button','rbtn soundout','🔈 Sound it out'); btn.onclick = ()=>this.soundOut(card); stage.appendChild(btn);
     const items = shuffle([this.w, ...this.distractors(L)]);
     const row = choiceRow(items, x=>x[1], items.indexOf(this.w), ()=>{ levelUp(this);
-      win(L.first ? `Yes! ${word} starts with ${SOUNDS[word[0]]}. Wiggles puts the tag on the ${word}!` : `Yes! That says ${word}! Wiggles puts the tag on the ${word}.`, ()=>this.round()); });
+      win(L.first ? `Yes! ${word} starts with ${SOUNDS[word[0]]}.` : `Yes! That says ${word}!`, ()=>this.round()); });
     row.classList.add('wordchoices'); if(L.n===3) row.classList.add('three');
     // after 2 wrong taps, sound it out automatically (choiceRow adds the glow hint after 3)
     row.querySelectorAll('.choice').forEach(b=>b.addEventListener('click', ()=>{ if(misses===2 && !locked) this.soundOut(card); }));
@@ -2657,7 +2704,7 @@ const wordsGame = {
   async soundOut(card){
     const [word] = this.w, spans = card.querySelectorAll('span'), my = session;
     const n = word.length>3 || this.levels[this.level].first ? 1 : word.length;
-    if(n===1) say(`It starts with ${SOUNDS[word[0]]}.`);
+    if(n===1) sayNow(`It starts with ${SOUNDS[word[0]]}.`);
     for(let i=0;i<n;i++){
       spans[i].classList.add('lit'); if(n>1) await say(SOUNDS[word[i]]); else await wait(900);
       if(session!==my) return; spans[i].classList.remove('lit');
@@ -2699,7 +2746,7 @@ const traceGame = {
   tol:[14,12.5,11,9.8,8.4],                       // how far off the dots she can wander, per level
   levels:TRACES,
   ease(){ easeLevel(this); },
-  hear(){ say(`Shelly is drawing ${this.item[0]}. Put your finger on the green dot and follow the dots!`); },
+  hear(){ say(`Start on green. Follow the dots!`); },
   short(){ return `${this.item[0]}.`; },
   round(){
     locked=false;
@@ -2754,7 +2801,7 @@ const traceGame = {
   slip(){
     this.drawing = false; this.pi = 0;
     this.trails[this.si].setAttribute('points','');
-    tryAgainSay(this.svg.parentNode, `Oops, Shelly slid off the path! Start again at the green dot.`);
+    tryAgainSay(this.svg.parentNode, `Oops! Start again on green.`);
     if(misses>=3) this.svg.querySelector('.guides').classList.add('hint');
     this.marks();
   },
@@ -2763,7 +2810,7 @@ const traceGame = {
     if(++this.si < this.strokes.length){ this.pi = 0; this.marks(); sayIf('Now the next line!'); return; }
     this.svg.querySelector('.trails').classList.add('done'); this.svg.querySelector('.marks').innerHTML = '';
     levelUp(this, 2);
-    win(`Beautiful! Shelly drew ${this.item[0]}!`, ()=>this.round());
+    win(`Beautiful ${this.item[0]}!`, ()=>this.round());
   }
 };
 
@@ -2804,9 +2851,9 @@ const shapesGame = {
   ],
   ease(){ easeLevel(this); },
   hear(){
-    if(this.mode==='shape') say(`Theo wants his ${this.t} ${SHAPES[this.t][0]}. Can you find the ${this.t}?`);
-    else if(this.mode==='word') say(`Theo wrote it on his picnic list. Read the word, then find that shape!`);
-    else say(`Theo is looking for his ${this.item[0]}. It's ${this.pos} the basket${this.pos==='between'?'s':''}! Which picture shows the ${this.item[0]} ${this.pos} the basket${this.pos==='between'?'s':''}?`);
+    if(this.mode==='shape') say(`Find the ${this.t}!`);
+    else if(this.mode==='word') say(`Read it, then find the shape!`);
+    else say(`${this.item[0][0].toUpperCase()+this.item[0].slice(1)} ${this.pos} the basket${this.pos==='between'?'s':''}?`);
   },
   short(){ return this.mode==='shape' ? `The ${this.t}.` : this.mode==='pos' ? `${this.pos} the basket.` : null; },
   round(){
@@ -2841,8 +2888,8 @@ const shapesGame = {
     this.hear();
   },
   winLine(){
-    if(this.mode==='pos') return `Yes! The ${this.item[0]} is ${this.pos} the basket${this.pos==='between'?'s':''}. Theo found it!`;
-    return `Yes! That's the ${this.t}! Theo munches his ${this.t} ${SHAPES[this.t][0]}. Yum!`;
+    if(this.mode==='pos') return `Yes! ${this.pos[0].toUpperCase()+this.pos.slice(1)} the basket${this.pos==='between'?'s':''}!`;
+    return `Yum! The ${this.t} ${SHAPES[this.t][0]}!`;
   }
 };
 
@@ -2864,9 +2911,9 @@ const sortGame = {
   levels:[{modes:['odd','sort'],n:3,count:4},{modes:['odd','sort'],n:4,count:6},{modes:['odd','sort','order'],n:4,count:6,len:3},{modes:['odd','sort','order'],n:4,count:6,len:4}],
   ease(){ easeLevel(this); },
   hear(){
-    if(this.mode==='odd') say(`One of these floated down the river by mistake. Which one doesn't belong?`);
-    else if(this.mode==='sort') say(`Help Ollie load his boats! ${this.pair[2]} go in one boat, and ${this.pair[3].toLowerCase()} go in the other. Where does this one go?`);
-    else say(`Ollie lines things up on the dock, first to last: ${this.seq.name}. Tap them in order!`);
+    if(this.mode==='odd') say(`Which one doesn't belong?`);
+    else if(this.mode==='sort') say(`Which boat does it go in?`);
+    else say(`Line them up: ${this.seq.name}!`);
   },
   short(){ return this.mode==='order' ? `${this.seq.name}.` : null; },
   round(){
@@ -2884,7 +2931,7 @@ const sortGame = {
     setPrompt(friendPrompt('sort', "Which one doesn't belong?"));
     const items = shuffle([...same, odd]);
     const row = choiceRow(items, x=>`<span class="bigemoji">${x}</span>`, items.indexOf(odd), ()=>{ levelUp(this);
-      win(`Yes! That one doesn't belong with the others. Ollie splashes it back where it goes!`, ()=>this.round()); });
+      win(`Yes! That one doesn't belong.`, ()=>this.round()); });
     stage.appendChild(row);
   },
   sort(stage, L){
@@ -2910,7 +2957,7 @@ const sortGame = {
   drop(i, bin){
     if(locked || !this.queue.length) return;
     const [x, side] = this.queue[0];
-    if(i!==side) return tryAgainSay(bin, `Hmm, that one goes in the other boat.`);
+    if(i!==side) return tryAgainSay(bin, `The other boat!`);
     this.queue.shift(); pip(6 - this.queue.length);
     bin.querySelector('.binitems').textContent += x;
     if(this.queue.length) this.show();
@@ -2932,7 +2979,7 @@ const sortGame = {
         if(i!==this.next) return tryAgainSay(b, `Hmm, what comes ${this.next===0?'first':'next'}?`);
         b.classList.add('used'); const slot = slots.children[this.next];
         slot.classList.add('filled'); slot.innerHTML = `<span class="${cls}">${x}</span>`; pip(this.next+3);
-        if(++this.next===this.seq.items.length){ levelUp(this); win(`Yes! ${this.seq.name}. Ollie lined them all up!`, ()=>this.round()); }
+        if(++this.next===this.seq.items.length){ levelUp(this); win(`Yes! All lined up!`, ()=>this.round()); }
       };
       row.appendChild(b);
     });
